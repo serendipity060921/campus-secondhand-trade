@@ -138,10 +138,11 @@ public class OrderModuleServiceImpl implements OrderModuleService {
     @Transactional(rollbackFor = Exception.class)
     public OrderDetailVO changeStatus(OrderStatusDTO dto, Long userId) {
         Integer target = dto.getStatus();
-        // ① 目标状态合法（v0.18：1 待交付 / 2 待收货 / 5 已退款 不再是死状态）
-        if (target == null || target < OrderStatusFlow.DELIVERING || target > OrderStatusFlow.REFUNDED) {
+        // ① 目标状态合法（v0.20：1 待发货 由支付服务写入，changeStatus 不接受）
+        if (target == null || target <= OrderStatusFlow.DELIVERING || target > OrderStatusFlow.REFUNDED) {
             throw OrderException.paramIllegal(
-                    "status 只能是 1(待交付)/2(待收货)/3(已完成)/4(已取消)/5(已退款)");
+                    "status 只能是 2(待收货)/3(已完成)/4(已取消)/5(已退款)；"
+                            + "1(待发货) 由支付成功后自动写入");
         }
         boolean toFinish = OrderStatus.FINISHED.getCode().equals(target);
         boolean toCancel = OrderStatus.CANCELLED.getCode().equals(target);
@@ -211,7 +212,7 @@ public class OrderModuleServiceImpl implements OrderModuleService {
                     .eq(Product::getStatus, PRODUCT_TRADING));
             log.info("[订单取消] orderNo={} 原因={}", order.getOrderNo(), update.getCancelReason());
         } else {
-            // 1 待交付 / 2 待收货：只推进状态，商品保持"交易中"（不动物流字段）
+            // 1 待发货 / 2 待收货：只推进状态，商品保持"交易中"（不动物流字段）
             orderService.updateById(update);
             log.info("[订单推进] orderNo={} {} → {}", order.getOrderNo(), from, target);
         }

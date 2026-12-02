@@ -386,20 +386,12 @@ class OrderModuleServiceImplTest {
             verify(orderService, never()).updateById(any());
         }
 
-        @Test
-        @DisplayName("★ 买家不能替卖家推进到待交付（6004 越权）")
-        void buyerCannotAdvanceDelivery() {
-            OrderException e = assertThrows(OrderException.class,
-                    () -> service.changeStatus(statusDTO(55L, 1, null), BUYER));
-            assertEquals(6004, e.getCode(), "交付动作应由卖家发起");
-            verify(orderService, never()).updateById(any());
-        }
 
         @Test
-        @DisplayName("★ 卖家可以推进到待交付（0 → 1）")
-        void sellerCanAdvanceToDelivering() {
-            service.changeStatus(statusDTO(55L, 1, null), SELLER);
-            verify(orderService).updateById(any(Order.class));
+        @DisplayName("★ 0 待付款 不能经 changeStatus 推进到 1 待发货（v0.20：支付由支付服务驱动）")
+        void zeroToOneNotAllowedByChangeStatus() {
+            assertThrows(com.campus.trade.common.exception.OrderException.class,
+                    () -> service.changeStatus(statusDTO(55L, 1, null), SELLER));
         }
 
         @Test
@@ -655,7 +647,7 @@ class OrderModuleServiceImplTest {
             OrderVO vo = result.getRecords().get(0);
             assertEquals("buyer", vo.getMyRole());
             assertEquals("卖家同学", vo.getCounterpartNickname());
-            assertEquals("待交易", vo.getStatusLabel());
+            assertEquals("待付款", vo.getStatusLabel());
         }
 
         @Test

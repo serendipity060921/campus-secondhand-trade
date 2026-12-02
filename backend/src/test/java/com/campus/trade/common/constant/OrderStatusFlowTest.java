@@ -21,7 +21,7 @@ import org.junit.jupiter.params.provider.ValueSource;
  *
  * <p>目标状态机（买卖双方在线下见面前后的真实节奏）：</p>
  * <pre>
- *   待交易(0) ──卖家「标记可交付」──▶ 待交付(1) ──卖家「已交付」──▶ 待收货(2) ──买家「确认收货」──▶ 已完成(3)
+ *   待付款(0) ──买家支付──▶ 待发货(1) ──卖家「确认发货」──▶ 待收货(2) ──买家「确认收货」──▶ 已完成(3)
  *        │                              │                          │
  *        └──双方「取消订单」──▶ 已取消(4)  └────双方「退款」────┴──▶ 已退款(5)
  *
@@ -55,10 +55,9 @@ class OrderStatusFlowTest {
 
         @ParameterizedTest(name = "{0} → {1}")
         @CsvSource({
-                "0, 1",   // 待交易 → 待交付（卖家标记可交付）
-                        "0, 4",   // 待交易 → 已取消
-                "1, 2",   // 待交付 → 待收货（卖家已交付）
-                "1, 5",   // 待交付 → 已退款
+                "0, 4",   // 待付款 → 已取消（买家取消 / 系统支付超时）
+                "1, 2",   // 待发货 → 待收货（卖家确认发货）
+                "1, 5",   // 待发货 → 已退款
                 "2, 3",   // 待收货 → 已完成（买家确认收货）
                 "2, 5",   // 待收货 → 已退款
         })
@@ -115,7 +114,7 @@ class OrderStatusFlowTest {
 
         @ParameterizedTest(name = "{0} 不是终态")
         @ValueSource(ints = {PENDING, DELIVERING, RECEIVING})
-        @DisplayName("待交易 / 待交付 / 待收货 不是终态")
+        @DisplayName("待付款 / 待发货 / 待收货 不是终态")
         void notTerminal(int status) {
             assertFalse(OrderStatusFlow.isTerminal(status), status + " 不应是终态");
         }
@@ -126,12 +125,12 @@ class OrderStatusFlowTest {
     class Actor {
 
         @Test
-        @DisplayName("待交付与待收货：只有卖家能推进")
+        @DisplayName("待发货与待收货：只有卖家能推进")
         void sellerOnly() {
-            assertTrue(OrderStatusFlow.actorAllowed(DELIVERING, true), "卖家可以标记可交付");
-            assertFalse(OrderStatusFlow.actorAllowed(DELIVERING, false), "买家不能替卖家标记可交付");
-            assertTrue(OrderStatusFlow.actorAllowed(RECEIVING, true), "卖家可以确认已交付");
-            assertFalse(OrderStatusFlow.actorAllowed(RECEIVING, false), "买家不能替卖家确认已交付");
+            // 1 待发货 由支付产生；这里只校验"卖家能推进到 2 待收货"
+            
+            assertTrue(OrderStatusFlow.actorAllowed(RECEIVING, true), "卖家可以确认发货（1→2）");
+            assertFalse(OrderStatusFlow.actorAllowed(RECEIVING, false), "买家不能替卖家确认发货");
         }
 
         @Test
@@ -184,7 +183,11 @@ class OrderStatusFlowTest {
 
         @ParameterizedTest(name = "{0} → {1} 的文案不为空且互不相同")
         @CsvSource({
-                "0, 1", "1, 2", "2, 3", "0, 4", "1, 5", "2, 5"
+                "0, 4",   // 待付款 → 已取消
+                "1, 2",   // 待发货 → 待收货（确认发货）
+                "1, 5",   // 待发货 → 已退款
+                "2, 3",   // 待收货 → 已完成
+                "2, 5",   // 待收货 → 已退款
         })
         @DisplayName("每个合法流转都有明确的按钮文案")
         void labels(int from, int to) {
@@ -193,10 +196,10 @@ class OrderStatusFlowTest {
         }
 
         @Test
-        @DisplayName("具体文案：标记可交付 / 已交付 / 确认收货 / 取消订单 / 申请退款")
+        @DisplayName("具体文案：确认发货 / 确认收货 / 取消订单 / 申请退款")
         void exactLabels() {
-            assertEquals("标记可交付", OrderStatusFlow.actionLabel(0, 1));
-            assertEquals("确认已交付", OrderStatusFlow.actionLabel(1, 2));
+            assertEquals("", OrderStatusFlow.actionLabel(0, 1), "0→1 由支付驱动，不应有手动按钮文案");
+            assertEquals("确认发货", OrderStatusFlow.actionLabel(1, 2));
             assertEquals("确认收货", OrderStatusFlow.actionLabel(2, 3));
             assertEquals("取消订单", OrderStatusFlow.actionLabel(0, 4));
             assertEquals("申请退款", OrderStatusFlow.actionLabel(1, 5));
@@ -209,6 +212,15 @@ class OrderStatusFlowTest {
             assertEquals("", OrderStatusFlow.actionLabel(1, 3));
             assertEquals("", OrderStatusFlow.actionLabel(3, 0));
         }
+    }
+
+    @Test
+    @DisplayName("★ 0 待付款 不能推进到 1 待发货（v0.20：0→1 只能由支付服务驱动）")
+    void zeroToOneForbidden() {
+        assertFalse(OrderStatusFlow.canTransit(0, 1),
+                "待付款不能直接进待发货，必须经过支付");
+        assertFalse(OrderStatusFlow.actorAllowed(OrderStatusFlow.DELIVERING, false),
+                "买家不能手动把订单推进到待发货");
     }
 
     @Test

@@ -12,7 +12,7 @@ import java.util.Set;
  * service 只负责编排（查订单、判越权、写库、失效缓存），不再散落 if/else。</p>
  *
  * <pre>
- *   待交易(0) ──卖家「标记可交付」──▶ 待交付(1) ──卖家「确认已交付」──▶ 待收货(2) ──买家「确认收货」──▶ 已完成(3)
+ *   待付款(0) ──买家支付──▶ 待发货(1) ──卖家「确认发货」──▶ 待收货(2) ──买家「确认收货」──▶ 已完成(3)
  *        │                                │                                 │
  *        └──双方「取消订单」──▶ 已取消(4)   └────────买卖双方「申请退款」─────┴──▶ 已退款(5)
  * </pre>
@@ -32,7 +32,7 @@ public final class OrderStatusFlow {
 
     /** 待交易（下单后的初始状态） */
     public static final int PENDING = 0;
-    /** 待交付（卖家已确认可交付） */
+    /** 待发货（买家已支付，等卖家发货/交付） */
     public static final int DELIVERING = 1;
     /** 待收货（卖家已交付，等买家确认） */
     public static final int RECEIVING = 2;
@@ -51,8 +51,9 @@ public final class OrderStatusFlow {
     /** 允许的流转表：from → 可去往的 to 集合 */
     private static final Map<Integer, Set<Integer>> ALLOWED = Map.of(
             // ★ v0.19：移除 0→3 的一步捷径 —— 学生反馈"买家没等卖家交付就能完成交易"，
-            //   改为正规流程：卖家标记待交付 → 卖家确认已交付 → 买家确认收货
-            PENDING, Set.of(DELIVERING, CANCELLED),
+            //   改为正规流程：买家支付 → 卖家确认发货 → 买家确认收货
+            // ★ v0.20：0 的语义改为「待付款」，0→1 由支付服务写入，changeStatus 不允许手动推进到 1
+            PENDING, Set.of(CANCELLED),
             DELIVERING, Set.of(RECEIVING, REFUNDED),
             RECEIVING, Set.of(FINISHED, REFUNDED),
             FINISHED, Set.of(),
@@ -121,20 +122,14 @@ public final class OrderStatusFlow {
         if (!canTransit(from, to)) {
             return "";
         }
-        if (from == PENDING && to == DELIVERING) {
-            return "标记可交付";
-        }
         if (from == DELIVERING && to == RECEIVING) {
-            return "确认已交付";
+            return "确认发货";
         }
         if (from == RECEIVING && to == FINISHED) {
             return "确认收货";
         }
         if (from == PENDING && to == CANCELLED) {
             return "取消订单";
-        }
-        if (from == PENDING && to == FINISHED) {
-            return "确认完成";
         }
         if (to == REFUNDED) {
             return "申请退款";
