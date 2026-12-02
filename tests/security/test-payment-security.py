@@ -65,6 +65,11 @@ def case(sid, group, name, ok, detail=''):
     return bool(ok)
 
 
+def wallet(token):
+    r = http('GET', '/api/wallet', None, token)
+    return float((r[1].get('data') or {}).get('balance') or 0)
+
+
 def token_of(cred):
     r = http('POST', '/api/user/login', {'username': cred[0], 'password': cred[1]})
     return (r[1].get('data') or {}).get('token') if isinstance(r[1], dict) else None
@@ -97,6 +102,12 @@ def main():
         other, other_name = admin, 'admin'
     other_id = (http('GET', '/api/wallet', None, other)[1].get('data') or {}).get('userId')
     print(f'  准备：越权对照账号={other_name}(id={other_id})，商品卖家 id={seller_id}')
+
+    # CI 从干净库起步，钱包余额为 0 —— 先充够钱，否则 P14/P15 会因"余额不足 7001"假失败
+    if wallet(buyer) < 200:
+        http('POST', '/api/wallet/recharge',
+             {'amount': 500, 'requestId': f'sec-topup-{int(time.time())}'}, buyer)
+        print(f'  余额不足，已模拟充值 → ¥{wallet(buyer):.2f}')
 
     created = http('POST', '/api/order/create', {'productId': prod['id'], 'deliveryType': 1}, buyer)
     order_id = (created[1].get('data') or {}).get('id')
