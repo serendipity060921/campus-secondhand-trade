@@ -228,6 +228,36 @@ async function handleLogout() {
 </template>
 
 <style scoped>
+/* ---------- v0.20 导航项"可点区域"与角标位置 ----------
+   学生反馈：
+     ① 导航项是一排纯文字，看不出"哪里可以点" —— 需要一个形状（这里用 hover/当前项的浅底胶囊）
+     ② 消息的未读数字悬在文字下方，很突兀 —— 改为贴在文字右上角
+   说明：只在 hover / 当前项出现浅底，不画常驻边框，保持纸面风格的克制。 */
+:deep(.nav-menu .el-menu-item) {
+  position: relative;
+  height: 40px;
+  line-height: 40px;
+  margin: 0 2px;
+  padding: 0 14px;
+  border-radius: var(--ct-radius-md);
+  transition: background-color 0.15s ease;
+}
+:deep(.nav-menu .el-menu-item:hover) {
+  background: var(--ct-paper-100);
+}
+:deep(.nav-menu .el-menu-item.is-active) {
+  background: var(--ct-paper-50);
+}
+/* 角标贴到文字右上角，避免"悬在下面" */
+:deep(.nav-menu .el-menu-item .msg-badge),
+:deep(.nav-menu .el-menu-item .order-badge) {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  transform: scale(0.76);
+  transform-origin: top right;
+}
+
 .wallet-chip {
   display: inline-flex;
   align-items: center;
@@ -248,10 +278,7 @@ async function handleLogout() {
 .wallet-chip b { color: var(--ct-status-trading); }
 .wallet-chip:hover { border-color: var(--ct-status-trading); }
 
-.order-badge {
-  margin-left: 2px;
-  transform: translateY(-6px) scale(0.82);
-}
+/* 角标位置统一在 :deep(.nav-menu …) 里处理（v0.20） */
 .layout {
   min-height: 100%;
 }
@@ -387,10 +414,7 @@ async function handleLogout() {
 }
 
 /* v0.14：顶部导航的未读消息角标 */
-.msg-badge {
-  margin-left: 6px;
-  margin-top: -2px;
-}
+/* 角标位置统一在 :deep(.nav-menu …) 里处理（v0.20） */
 
 .header-right {
   display: flex;
