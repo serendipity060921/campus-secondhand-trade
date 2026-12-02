@@ -1,6 +1,7 @@
 package com.campus.trade.controller;
 
 import com.campus.trade.common.annotation.LoginRequired;
+import com.campus.trade.common.annotation.RateLimit;
 import com.campus.trade.common.context.UserContext;
 import com.campus.trade.common.result.Result;
 import com.campus.trade.dto.PaymentPayDTO;
@@ -36,6 +37,8 @@ public class PaymentController {
     @LoginRequired
     @Operation(summary = "支付订单（模拟支付）")
     @PostMapping("/pay")
+    @RateLimit(key = "payment-pay", limit = 10, window = 300, dimension = RateLimit.Dimension.USER,
+            message = "支付操作过于频繁，请稍后再试")
     public Result<PaymentVO> pay(@Valid @RequestBody PaymentPayDTO dto) {
         Long userId = UserContext.getUserId();
         log.info("[模拟支付] userId={} orderId={} requestId={}", userId, dto.getOrderId(), dto.getRequestId());
@@ -47,6 +50,8 @@ public class PaymentController {
     @LoginRequired
     @Operation(summary = "申请退款（模拟支付，全额回余额）")
     @PostMapping("/refund")
+    @RateLimit(key = "payment-refund", limit = 10, window = 300, dimension = RateLimit.Dimension.USER,
+            message = "退款操作过于频繁，请稍后再试")
     public Result<PaymentVO> refund(@Valid @RequestBody PaymentRefundDTO dto) {
         Long userId = UserContext.getUserId();
         log.info("[退款] userId={} orderId={}", userId, dto.getOrderId());

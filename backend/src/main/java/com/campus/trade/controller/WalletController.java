@@ -1,6 +1,7 @@
 package com.campus.trade.controller;
 
 import com.campus.trade.common.annotation.LoginRequired;
+import com.campus.trade.common.annotation.RateLimit;
 import com.campus.trade.common.context.UserContext;
 import com.campus.trade.common.result.Result;
 import com.campus.trade.dto.WalletRechargeDTO;
@@ -44,6 +45,8 @@ public class WalletController {
     @LoginRequired
     @Operation(summary = "模拟充值（幂等：按 requestId）")
     @PostMapping("/recharge")
+    @RateLimit(key = "wallet-recharge", limit = 10, window = 300, dimension = RateLimit.Dimension.USER,
+            message = "充值过于频繁，请稍后再试")
     public Result<WalletVO> recharge(@Valid @RequestBody WalletRechargeDTO dto) {
         Long userId = UserContext.getUserId();
         log.info("[模拟充值] userId={} amount={} requestId={}", userId, dto.getAmount(), dto.getRequestId());

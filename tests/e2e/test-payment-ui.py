@@ -129,7 +129,15 @@ def balance_text(page):
 
 def main():
     buyer_token = login_api(BUYER)
-    wallet_before = float(api('/wallet', token=buyer_token)['data']['balance'])
+    # CI 环境从干净库开始，演示账号余额可能是 0 —— 自己充够再测，
+    # 这样套件不依赖"种子脚本预置余额"这一前提（也就不会因为数据准备而红）。
+    wallet_now = float(api('/wallet', token=buyer_token)['data']['balance'])
+    if wallet_now < 200:
+        api('/wallet/recharge', 'POST', buyer_token,
+            {'amount': 200, 'requestId': f'e2e-{int(__import__("time").time())}'})
+        wallet_now = float(api('/wallet', token=buyer_token)['data']['balance'])
+        print(f'  （余额不足，已自动模拟充值到 ¥{wallet_now:.2f}）')
+    wallet_before = wallet_now
     prod = pick_near_seller_product()
     created = api('/order/create', 'POST', buyer_token,
                   {'productId': prod['id'], 'deliveryType': 1, 'tradePlace': '图书馆门口'})
