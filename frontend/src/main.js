@@ -16,6 +16,20 @@ import './styles/base.css'
 import App from './App.vue'
 import router from './router'
 
+// ---------------------------------------------------------------------------
+// v0.21：部署新版本后，旧页面的懒加载 chunk 已经不存在（hash 变了）→ 白屏。
+// 这是"经常加载不出来、要手动刷新"最常见的原因。监听 Vite 的 preloadError，
+// 自动刷新一次（用 sessionStorage 防死循环），用户就不必自己按 F5。
+// ---------------------------------------------------------------------------
+window.addEventListener('vite:preloadError', () => {
+  const KEY = 'ct-chunk-reloaded'
+  if (sessionStorage.getItem(KEY)) return   // 本次会话已刷过一次，避免死循环
+  sessionStorage.setItem(KEY, '1')
+  window.location.reload()
+})
+
+
+
 /**
  * 应用入口
  * 版本：v0.03 里程碑：前后端分离脚手架
