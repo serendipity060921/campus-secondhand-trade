@@ -232,6 +232,9 @@ async function handleLogout() {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  /* 修复：flex 容器里被压缩，导致"余"字被裁掉 —— 禁止收缩、按内容撑开 */
+  flex: 0 0 auto;
+  min-width: max-content;
   margin-right: 10px;
   padding: 4px 10px;
   border: 1px solid var(--ct-paper-200);
@@ -363,8 +366,9 @@ async function handleLogout() {
 
   .nav-wrap,
   .header-search {
-    display: none;
-  }
+  flex: 0 1 240px;
+  min-width: 120px;
+}
 
   .nav-toggle {
     display: inline-flex;
@@ -391,7 +395,9 @@ async function handleLogout() {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex: 0 0 auto;
+  min-width: 0;
 }
 
 .header-search {
