@@ -21,10 +21,20 @@ import router from './router'
 // 这是"经常加载不出来、要手动刷新"最常见的原因。监听 Vite 的 preloadError，
 // 自动刷新一次（用 sessionStorage 防死循环），用户就不必自己按 F5。
 // ---------------------------------------------------------------------------
-window.addEventListener('vite:preloadError', () => {
+window.addEventListener('vite:preloadError', (event) => {
   const KEY = 'ct-chunk-reloaded'
-  if (sessionStorage.getItem(KEY)) return   // 本次会话已刷过一次，避免死循环
-  sessionStorage.setItem(KEY, '1')
+  // ① 隐私模式/企业策略下 sessionStorage 可能抛 SecurityError —— 必须兜住，
+  //    否则异常会让整个处理器中断（既不刷新也不提示，比不修更难查）
+  let already = false
+  try {
+    already = sessionStorage.getItem(KEY) === '1'
+    if (!already) sessionStorage.setItem(KEY, '1')
+  } catch (e) {
+    already = true   // 拿不到存储就当作"已刷过"，宁可不刷也不冒死循环风险
+  }
+  // ② 留痕：自动刷新会掩盖问题，至少在控制台写一条（方便排查/论文取证）
+  console.warn('[chunk] 资源加载失败，自动刷新一次；原因：', event?.payload?.error || event)
+  if (already) return
   window.location.reload()
 })
 
