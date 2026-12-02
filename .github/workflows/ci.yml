@@ -663,6 +663,12 @@ jobs:
 
       # ⚠️ 已知不稳定：依赖"订单 4 = 待交易"，而前一个套件失败时可能留下脏数据；
       #    本地 12/12 通过。先不阻断，修复后请去掉 continue-on-error。
+      # ===== v0.20 模拟支付：自带数据准备（自己下单），不依赖基线，故设为阻断 =====
+      - name: 模拟支付界面验证（19 条：支付 → 发货 → 退款回余额）
+        env:
+          PW_CHANNEL: ""
+        run: python3 tests/e2e/test-payment-ui.py
+
       - name: 订单状态机界面验证（12 条，已知不稳定不阻断）
         continue-on-error: true
         env:
