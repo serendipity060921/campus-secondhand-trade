@@ -679,6 +679,11 @@ jobs:
           PW_CHANNEL: ""
         run: python3 tests/e2e/test-payment-ui.py
 
+      - name: 订单卡片 / 结算 / 实时推送验证（11 条）
+        env:
+          PW_CHANNEL: ""
+        run: python3 tests/e2e/test-order-card-ui.py
+
       - name: 订单状态机界面验证（12 条，已知不稳定不阻断）
         continue-on-error: true
         env:
