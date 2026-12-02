@@ -33,6 +33,9 @@ public class Message implements Serializable {
     /** 关联商品ID */
     private Long productId;
 
+    /** 关联订单ID（type=3 订单系统卡片时使用，v0.21） */
+    private Long orderId;
+
     /** 发送人用户ID */
     private Long fromUserId;
 
@@ -44,6 +47,9 @@ public class Message implements Serializable {
 
     /** 消息内容 */
     private String content;
+
+    /** 卡片按钮动作：DELIVER 去发货 / RECEIVE 去收货（v0.21） */
+    private String action;
 
     /** 是否已读：0未读 1已读 */
     private Integer isRead;

@@ -55,6 +55,7 @@ class PaymentServiceImplTest {
     private OrderService orderService;
     private ProductService productService;
     private BaseMapper<Product> productMapper;
+    private com.campus.trade.service.OrderCardService orderCardService;
     private WalletService walletService;
     private PaymentMapper paymentMapper;
     private CacheEvictor cacheEvictor;
@@ -78,10 +79,11 @@ class PaymentServiceImplTest {
         productService = mock(ProductService.class);
         productMapper = mock(BaseMapper.class);
         walletService = mock(WalletService.class);
+        orderCardService = mock(com.campus.trade.service.OrderCardService.class);
         paymentMapper = mock(PaymentMapper.class);
         cacheEvictor = mock(CacheEvictor.class);
         when(productService.getBaseMapper()).thenReturn(productMapper);
-        service = new PaymentServiceImpl(orderService, productService, walletService, paymentMapper, cacheEvictor);
+        service = new PaymentServiceImpl(orderService, productService, walletService, orderCardService, paymentMapper, cacheEvictor);
     }
 
     private Order order(int status, LocalDateTime createTime) {

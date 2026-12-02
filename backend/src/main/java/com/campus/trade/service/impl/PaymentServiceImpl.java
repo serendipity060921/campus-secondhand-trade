@@ -50,6 +50,9 @@ public class PaymentServiceImpl implements PaymentService {
     private final OrderService orderService;
     private final ProductService productService;
     private final WalletService walletService;
+
+    /** v0.21：支付/退款后往会话里发系统卡片 */
+    private final com.campus.trade.service.OrderCardService orderCardService;
     private final PaymentMapper paymentMapper;
     private final CacheEvictor cacheEvictor;
 
@@ -101,6 +104,7 @@ public class PaymentServiceImpl implements PaymentService {
 
         cacheEvictor.productChanged(order.getProductId());
         log.info("[支付] 成功 orderNo={} amount={} 余额={}", order.getOrderNo(), order.getAmount(), wallet.getBalance());
+        orderCardService.notify(order, com.campus.trade.service.OrderCardService.Stage.PAID, userId);
         return toVO(order, payment, wallet.getBalance());
     }
 
@@ -145,6 +149,7 @@ public class PaymentServiceImpl implements PaymentService {
         cacheEvictor.productChanged(order.getProductId());
         log.info("[退款] orderNo={} 发起人={} 原因={} 余额={}",
                 order.getOrderNo(), userId, reason, wallet.getBalance());
+        orderCardService.notify(order, com.campus.trade.service.OrderCardService.Stage.REFUNDED, userId);
         return toVO(order, payment, wallet.getBalance());
     }
 

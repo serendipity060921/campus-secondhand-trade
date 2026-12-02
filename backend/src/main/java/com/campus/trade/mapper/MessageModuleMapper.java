@@ -46,13 +46,13 @@ public interface MessageModuleMapper extends BaseMapper<Message> {
                    u.avatar             AS peer_avatar,
                    u.campus             AS peer_campus,
                    (SELECT COUNT(*) FROM message x
-                     WHERE x.deleted = 0 AND x.type = 2
+                     WHERE x.deleted = 0 AND x.type IN (2, 3)
                        AND x.to_user_id = #{userId} AND x.from_user_id = t.peer_id AND x.is_read = 0) AS unread_count
             FROM (
                 SELECT IF(m.from_user_id = #{userId}, m.to_user_id, m.from_user_id) AS peer_id,
                        MAX(m.id) AS max_id
                 FROM message m
-                WHERE m.deleted = 0 AND m.type = 2
+                WHERE m.deleted = 0 AND m.type IN (2, 3)
                   AND (m.from_user_id = #{userId} OR m.to_user_id = #{userId})
                 GROUP BY peer_id
             ) t
@@ -73,6 +73,9 @@ public interface MessageModuleMapper extends BaseMapper<Message> {
                    m.from_user_id  AS from_user_id,
                    m.to_user_id    AS to_user_id,
                    m.content       AS content,
+                   m.type          AS type,
+                   m.order_id      AS order_id,
+                   m.action        AS action,
                    m.product_id    AS product_id,
                    p.title         AS product_title,
                    m.is_read       AS is_read,
@@ -80,7 +83,7 @@ public interface MessageModuleMapper extends BaseMapper<Message> {
                    m.create_time   AS create_time
             FROM message m
             LEFT JOIN product p ON p.id = m.product_id
-            WHERE m.deleted = 0 AND m.type = 2
+            WHERE m.deleted = 0 AND m.type IN (2, 3)
               AND ((m.from_user_id = #{userId} AND m.to_user_id = #{peerId})
                 OR (m.from_user_id = #{peerId} AND m.to_user_id = #{userId}))
             ORDER BY m.create_time DESC, m.id DESC

@@ -58,6 +58,31 @@ const myId = computed(() => userStore.userInfo?.id)
 const hasMore = computed(() => messages.value.length < total.value)
 
 /** 是否是我发出的消息 */
+/** 是否是订单系统卡片（v0.21，后端 message.type=3） */
+function isOrderCard(msg) {
+  return msg && msg.type === 3
+}
+
+/** 卡片正文：第一行标题，其余为说明 */
+function cardTitle(msg) {
+  return (msg.content || '').split('\n')[0]
+}
+function cardDesc(msg) {
+  return (msg.content || '').split('\n').slice(1).join(' ')
+}
+
+/** 卡片按钮文案（只有"该你动手"的阶段才有） */
+function cardActionLabel(msg) {
+  if (msg.action === 'DELIVER') return '去发货'
+  if (msg.action === 'RECEIVE') return '去收货'
+  return ''
+}
+
+/** 点卡片按钮 → 跳到该订单详情，在那里完成操作 */
+function goOrder(msg) {
+  if (msg.orderId) router.push(`/orders/${msg.orderId}`)
+}
+
 function isMine(msg) {
   return msg.fromUserId === myId.value
 }
@@ -392,7 +417,22 @@ function onEnter(event) {
 
         <div v-for="(msg, index) in messages" :key="msg.id" class="message-row">
           <div v-if="showTimeDivider(index)" class="time-divider">{{ msg.createTime }}</div>
-          <div class="bubble-line" :class="isMine(msg) ? 'mine' : 'theirs'">
+
+          <!-- v0.21 订单系统卡片：居中灰卡，像闲鱼那样把"我已拍下/我已付款"放进会话 -->
+          <div v-if="isOrderCard(msg)" class="order-card">
+            <div class="order-card-title">{{ cardTitle(msg) }}</div>
+            <div v-if="cardDesc(msg)" class="order-card-desc">{{ cardDesc(msg) }}</div>
+            <button
+              v-if="cardActionLabel(msg)"
+              type="button"
+              class="order-card-btn"
+              @click="goOrder(msg)"
+            >
+              {{ cardActionLabel(msg) }}
+            </button>
+          </div>
+
+          <div v-else class="bubble-line" :class="isMine(msg) ? 'mine' : 'theirs'">
             <el-avatar
               v-if="!isMine(msg)"
               :size="32"
@@ -466,6 +506,42 @@ function onEnter(event) {
 </template>
 
 <style scoped>
+/* v0.21 订单系统卡片（居中、灰底、圆角，与私信气泡区分开） */
+.order-card {
+  align-self: center;
+  max-width: 78%;
+  margin: 10px auto;
+  padding: 12px 16px;
+  background: var(--ct-paper-50);
+  border: 1px solid var(--ct-paper-200);
+  border-radius: var(--ct-radius-lg);
+  text-align: center;
+}
+.order-card-title {
+  font-size: var(--ct-text-base);
+  font-weight: 600;
+  color: var(--ct-ink-900);
+}
+.order-card-desc {
+  margin-top: 4px;
+  font-size: var(--ct-text-sm);
+  line-height: 1.5;
+  color: var(--ct-ink-600);
+}
+.order-card-btn {
+  margin-top: 10px;
+  padding: 6px 18px;
+  font-size: var(--ct-text-sm);
+  color: var(--ct-paper-0);
+  background: var(--ct-ink-900);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.order-card-btn:hover {
+  background: var(--ct-ink-700);
+}
+
 .peer-clickable { cursor: pointer; }
 .peer-name { text-decoration: underline dotted; text-underline-offset: 3px; }
 .peer-clickable:hover { opacity: 0.85; }

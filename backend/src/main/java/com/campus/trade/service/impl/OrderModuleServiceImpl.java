@@ -73,6 +73,9 @@ public class OrderModuleServiceImpl implements OrderModuleService {
     /** v0.12：缓存失效入口（订单状态联动商品状态） */
     private final com.campus.trade.common.cache.CacheEvictor cacheEvictor;
 
+    /** v0.21：订单状态变化时往会话里发系统卡片（失败不影响主流程） */
+    private final com.campus.trade.service.OrderCardService orderCardService;
+
     /* ==================== 1. 创建订单 ==================== */
 
     @Override
@@ -129,6 +132,8 @@ public class OrderModuleServiceImpl implements OrderModuleService {
         }
         // v0.12 缓存失效：商品转为"交易中"，列表与详情都要刷新
         cacheEvictor.productChanged(product.getId());
+        // v0.21：下单后给卖家发一条"已拍下，待付款"卡片
+        orderCardService.notify(order, com.campus.trade.service.OrderCardService.Stage.CREATED, buyerId);
         return toDetailVO(order, buyerId);
     }
 
@@ -219,6 +224,14 @@ public class OrderModuleServiceImpl implements OrderModuleService {
 
         // v0.12 缓存失效：订单状态变更会联动商品状态（交易中/已售出/回到在售）
         cacheEvictor.productChanged(order.getProductId());
+        // v0.21：按目标状态发系统卡片（2 已发货 / 3 交易完成 / 4 已取消 / 5 已退款）
+        switch (target) {
+            case 2 -> orderCardService.notify(order, com.campus.trade.service.OrderCardService.Stage.DELIVERED, userId);
+            case 3 -> orderCardService.notify(order, com.campus.trade.service.OrderCardService.Stage.FINISHED, userId);
+            case 4 -> orderCardService.notify(order, com.campus.trade.service.OrderCardService.Stage.CANCELLED, userId);
+            case 5 -> orderCardService.notify(order, com.campus.trade.service.OrderCardService.Stage.REFUNDED, userId);
+            default -> { }
+        }
         return toDetailVO(orderService.getById(order.getId()), userId);
     }
 

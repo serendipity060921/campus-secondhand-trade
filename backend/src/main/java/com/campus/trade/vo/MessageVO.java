@@ -17,6 +17,9 @@ public class MessageVO implements Serializable {
     /** 消息ID */
     private Long id;
 
+    /** 消息类型：1商品留言 2私信 3订单系统卡片（v0.21，前端据此渲染卡片） */
+    private Integer type;
+
     /** 发送人ID */
     private Long fromUserId;
 
@@ -29,8 +32,14 @@ public class MessageVO implements Serializable {
     /** 消息内容 */
     private String content;
 
+    /** 卡片按钮动作（v0.21）：DELIVER / RECEIVE，为空则不显示按钮 */
+    private String action;
+
     /** 关联商品ID（可为空） */
     private Long productId;
+
+    /** 关联订单ID（v0.21 系统卡片） */
+    private Long orderId;
 
     /** 关联商品名称（联表查出，便于聊天窗口显示"正在咨询的商品"） */
     private String productTitle;
