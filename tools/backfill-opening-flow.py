@@ -17,12 +17,29 @@
     python tools/_backfill_opening_flow.py --apply
 """
 import argparse
+import os
 import pathlib
+import shutil
 import subprocess
 import sys
 
 sys.stdout.reconfigure(encoding='utf-8')
-MYSQL = pathlib.Path(r'D:\major\tool\mysql-8.4.4-winx64\bin\mysql.exe')
+def _mysql_bin():
+    """mysql 客户端路径：优先 MYSQL_BIN，其次 Windows 本机路径，最后退回 PATH（CI 在 Linux）。"""
+    env = os.environ.get('MYSQL_BIN')
+    if env:
+        return env
+    local = 'D:/major/tool/mysql-8.4.4-winx64/bin/mysql.exe'
+    if os.path.exists(local):
+        return local
+    found = shutil.which('mysql')
+    if found:
+        return found
+    raise SystemExit('  找不到 mysql 客户端：请设置 MYSQL_BIN 或确保 PATH 中有 mysql')
+
+
+MYSQL = _mysql_bin()
+
 
 
 def q(db, sql, quiet=False):
