@@ -186,26 +186,26 @@ onMounted(loadAll)
 .ident { flex: 1; min-width: 0; }
 .name-row { display: flex; align-items: center; gap: 10px; }
 .name-row h2 { margin: 0; font-size: 22px; }
-.meta { margin-top: 6px; display: flex; gap: 18px; color: #4a544d; font-size: 13px; }
-.credit b { font-size: 16px; color: #1e241f; }
+.meta { margin-top: 6px; display: flex; gap: 18px; color: var(--ct-ink-600); font-size: 13px; }
+.credit b { font-size: 16px; color: var(--ct-ink-900); }
 .reputation { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
 .reputation .num { font-weight: 600; }
-.muted { color: #6b756f; font-size: 13px; }
+.muted { color: var(--ct-ink-600); font-size: 13px; }
 .stats { display: flex; gap: 28px; }
 .stat { text-align: center; }
 .stat b { display: block; font-size: 20px; }
-.stat span { font-size: 12px; color: #6b756f; }
+.stat span { font-size: 12px; color: var(--ct-ink-600); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
-.item { border: 1px solid var(--ct-paper-200, #e2e4dd); border-radius: 10px; overflow: hidden; cursor: pointer; transition: box-shadow .15s; }
-.item:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.item { border: 1px solid var(--ct-paper-200); border-radius: 10px; overflow: hidden; cursor: pointer; transition: box-shadow .15s; }
+.item:hover { border-color: var(--ct-rule); background: var(--ct-paper-50); }
 .item .cover { width: 100%; height: 120px; display: block; }
 .item .t { padding: 8px 10px 0; font-size: 14px; line-height: 1.4; height: 40px; overflow: hidden; }
 .item .p { padding: 4px 10px 10px; font-weight: 600; }
 .reviews { display: flex; flex-direction: column; gap: 14px; }
-.review { border: 1px solid var(--ct-paper-200, #e2e4dd); border-radius: 10px; padding: 12px 14px; }
+.review { border: 1px solid var(--ct-paper-200); border-radius: 10px; padding: 12px 14px; }
 .r-head { display: flex; align-items: center; gap: 8px; }
 .r-name { font-weight: 600; }
-.r-content { margin: 8px 0 6px; color: #2c352f; line-height: 1.6; }
+.r-content { margin: 8px 0 6px; color: var(--ct-ink-700); line-height: 1.6; }
 .r-foot { display: flex; justify-content: space-between; align-items: center; }
-.r-product { cursor: pointer; color: #4a544d; font-size: 13px; text-decoration: underline dotted; }
+.r-product { cursor: pointer; color: var(--ct-ink-600); font-size: 13px; text-decoration: underline dotted; }
 </style>

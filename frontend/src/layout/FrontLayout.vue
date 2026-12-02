@@ -234,16 +234,16 @@ async function handleLogout() {
   gap: 4px;
   margin-right: 10px;
   padding: 4px 10px;
-  border: 1px solid var(--ct-paper-200, #e2e4dd);
+  border: 1px solid var(--ct-paper-200);
   border-radius: 999px;
-  background: var(--ct-paper-50, #fafaf6);
-  color: #4a544d;
+  background: var(--ct-paper-50);
+  color: var(--ct-ink-600);
   font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
 }
-.wallet-chip b { color: #8a9a6b; }
-.wallet-chip:hover { border-color: #8a9a6b; }
+.wallet-chip b { color: var(--ct-status-trading); }
+.wallet-chip:hover { border-color: var(--ct-status-trading); }
 
 .order-badge {
   margin-left: 2px;
