@@ -41,6 +41,8 @@ import static org.mockito.Mockito.when;
  */
 class WalletServiceImplTest {
 
+    private static final Long SELLER_ID = 1L;
+
     private static final Long USER = 7L;
 
     private WalletMapper walletMapper;
@@ -211,6 +213,40 @@ class WalletServiceImplTest {
             assertEquals(BigDecimal.ZERO, vo.getBalance());
             assertEquals(Boolean.TRUE, vo.getMock(), "应标记为模拟支付");
             verify(walletMapper).insert(any(Wallet.class));
+        }
+    }
+
+    @Nested
+    @DisplayName("五、成交结算（BUG-31 补：货款打给卖家）")
+    class Settle {
+
+        @Test
+        @DisplayName("★ 结算给卖家：余额增加，记一条 +金额的流水")
+        void settleIncreasesSellerBalance() {
+            when(walletMapper.increase(anyLong(), any())).thenReturn(1);
+            when(walletMapper.selectOne(any())).thenReturn(wallet("500.00"));
+
+            service.settle(SELLER_ID, new BigDecimal("25.50"), "202612020000000088");
+
+            verify(walletMapper).increase(eq(SELLER_ID), eq(new BigDecimal("25.50")));
+            ArgumentCaptor<WalletFlow> cap = ArgumentCaptor.forClass(WalletFlow.class);
+            verify(walletFlowMapper).insert(cap.capture());
+            WalletFlow flow = cap.getValue();
+            assertEquals(WalletFlow.TYPE_SETTLE, flow.getBizType());
+            assertEquals(0, new BigDecimal("25.50").compareTo(flow.getAmount()));
+            assertTrue(flow.getIdempotentKey().contains("202612020000000088"));
+        }
+
+        @Test
+        @DisplayName("★ 同一订单重复结算只入账一次（幂等）")
+        void settleIsIdempotent() {
+            when(walletFlowMapper.selectCount(any())).thenReturn(1L);
+            when(walletMapper.selectOne(any())).thenReturn(wallet("500.00"));
+
+            service.settle(SELLER_ID, new BigDecimal("25.50"), "202612020000000088");
+
+            verify(walletMapper, never()).increase(anyLong(), any());
+            verify(walletFlowMapper, never()).insert(any(WalletFlow.class));
         }
     }
 }

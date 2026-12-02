@@ -109,6 +109,23 @@ public class WalletServiceImpl implements WalletService {
         return toVO(userId, after);
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public WalletVO settle(Long sellerId, BigDecimal amount, String bizNo) {
+        ensureWallet(sellerId);
+        String key = flowKey(WalletFlow.TYPE_SETTLE, bizNo);
+        if (flowExists(key)) {
+            log.info("[钱包] 结算幂等命中 sellerId={} bizNo={}", sellerId, bizNo);
+            return getWallet(sellerId);
+        }
+
+        walletMapper.increase(sellerId, amount);
+        BigDecimal after = currentBalance(sellerId);
+        writeFlow(sellerId, WalletFlow.TYPE_SETTLE, bizNo, amount, after, key);
+        log.info("[钱包] 结算成功 sellerId={} amount={} balance={}", sellerId, amount, after);
+        return toVO(sellerId, after);
+    }
+
     /* ---------------- 内部方法 ---------------- */
 
     /** 钱包不存在则创建（并发下靠唯一索引兜底） */

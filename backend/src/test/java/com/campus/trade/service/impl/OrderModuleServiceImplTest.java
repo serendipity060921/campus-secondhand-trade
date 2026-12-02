@@ -73,6 +73,7 @@ class OrderModuleServiceImplTest {
     private ProductService productService;
     private UserService userService;
     private UserBehaviorService userBehaviorService;
+    private com.campus.trade.service.WalletService walletService;
     private com.campus.trade.service.OrderCardService orderCardService;
     private CacheEvictor cacheEvictor;
     private BaseMapper<Product> productMapper;
@@ -113,8 +114,9 @@ class OrderModuleServiceImplTest {
         when(userService.getBaseMapper()).thenReturn(userMapper);
 
             orderCardService = mock(com.campus.trade.service.OrderCardService.class);
+            walletService = mock(com.campus.trade.service.WalletService.class);
                     service = new OrderModuleServiceImpl(orderService, productService, userService,
-                userBehaviorService, cacheEvictor, orderCardService);
+                userBehaviorService, cacheEvictor, orderCardService, walletService);
     }
 
     /* ---------------- 测试夹具 ---------------- */

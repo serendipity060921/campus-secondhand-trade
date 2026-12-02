@@ -28,6 +28,9 @@ public class WalletFlow implements Serializable {
     /** 流水类型：退款 */
     public static final int TYPE_REFUND = 3;
 
+    /** 4 = 成交结算（货款打给卖家）—— v0.21 补：此前只有"买家扣款/退款回买家"，卖家从未入账 */
+    public static final int TYPE_SETTLE = 4;
+
     @TableId(type = IdType.AUTO)
     private Long id;
     private Long userId;

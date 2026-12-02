@@ -76,6 +76,9 @@ public class OrderModuleServiceImpl implements OrderModuleService {
     /** v0.21：订单状态变化时往会话里发系统卡片（失败不影响主流程） */
     private final com.campus.trade.service.OrderCardService orderCardService;
 
+    /** v0.21：成交后把货款结算给卖家（BUG-31 补） */
+    private final com.campus.trade.service.WalletService walletService;
+
     /* ==================== 1. 创建订单 ==================== */
 
     @Override
@@ -227,7 +230,13 @@ public class OrderModuleServiceImpl implements OrderModuleService {
         // v0.21：按目标状态发系统卡片（2 已发货 / 3 交易完成 / 4 已取消 / 5 已退款）
         switch (target) {
             case 2 -> orderCardService.notify(order, com.campus.trade.service.OrderCardService.Stage.DELIVERED, userId);
-            case 3 -> orderCardService.notify(order, com.campus.trade.service.OrderCardService.Stage.FINISHED, userId);
+            case 3 -> {
+
+                orderCardService.notify(order, com.campus.trade.service.OrderCardService.Stage.FINISHED, userId);
+
+                settleToSeller(order);
+
+            }
             case 4 -> orderCardService.notify(order, com.campus.trade.service.OrderCardService.Stage.CANCELLED, userId);
             case 5 -> orderCardService.notify(order, com.campus.trade.service.OrderCardService.Stage.REFUNDED, userId);
             default -> { }
@@ -375,5 +384,22 @@ public class OrderModuleServiceImpl implements OrderModuleService {
             case 5 -> "已售出";
             default -> "未知(" + status + ")";
         };
+    }
+
+    /**
+     * 成交结算（BUG-31）：把订单金额打进卖家钱包。
+     *
+     * <p>为什么在"完成"时结算而不是"支付"时直付卖家：
+     * 支付时买家还没收到货，若立即打给卖家，退款就要从卖家账户倒扣，
+     * 一旦卖家已提现就会变成"追不回来"。放在确认收货时结算，
+     * 保证"钱在买家手里 → 到卖家手里"只有一次转移。</p>
+     */
+    private void settleToSeller(com.campus.trade.entity.Order order) {
+        try {
+            walletService.settle(order.getSellerId(), order.getAmount(), order.getOrderNo());
+        } catch (Exception e) {
+            // 结算失败不能让"确认收货"回滚（货已经交付了），记日志后由对账脚本补
+            log.warn("[结算失败] orderNo={} sellerId={} 原因={}", order.getOrderNo(), order.getSellerId(), e.getMessage());
+        }
     }
 }
