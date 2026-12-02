@@ -586,6 +586,11 @@ jobs:
         run: python3 tests/security/test-payment-security.py
       - name: 并发支付测试（4 轮 × 2 并发，断言不重复扣款）
         run: python3 tests/concurrency/test-payment-concurrency.py
+      # 种子基线里预置了余额但没有对应流水（期初余额），先补一条"期初充值"流水，
+      # 否则对账恒等式从第一天起就不成立（差 500/人）。
+      - name: 补期初充值流水（让余额与流水自洽）
+        run: python3 tools/backfill-opening-flow.py --apply
+
       - name: 钱包对账（balance == SUM(flow.amount)）
         run: python3 tools/reconcile-wallet.py
 
