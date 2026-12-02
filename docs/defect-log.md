@@ -447,3 +447,21 @@
   资源版本问题有标准解法（`preloadError` + `no-store`），不该让用户养成"手动刷新"的习惯
 
 ---
+
+### BUG-33【中 · 工具缺陷】`seed-demo-data.py --reset` 永远无法执行（要求 --force 却没定义该参数）
+
+- **发现方式**：写并发/安全测试时需要重置测试库，`--reset` 提示"加 --force 重跑"，
+  但加上 `--force` 却报 `unrecognized arguments: --force`
+- **根因**：脚本内部用 `getattr(args, 'force', False)` 做保护判断，
+  但 `argparse` 里**从未定义** `--force` 参数 → 保护逻辑永远拦下所有重置请求
+  （即"安全网装反了"：它保护的不是误删，而是让重置功能彻底失效）
+- **修复**：补 `ap.add_argument('--force', action='store_true', ...)`，
+  并在 help 里写明"有非基线数据时必须显式给出"
+- **验证**：`--reset --db campus_trade_test --force` 执行成功，
+  重置后 `product` 17 / `user` 4 / `message` 9 与不变量一致，在售商品 13 件
+- **教训**：**保护性开关必须与提示文案保持一致** ——
+  提示里写 `--force`，就必须真的存在 `--force`；否则用户会以为"脚本坏了"，
+  更糟的是有人可能直接改代码绕过保护
+
+---
+

@@ -266,6 +266,7 @@ def main():
     g.add_argument('--reset', action='store_true', help='用基线快照重置数据库')
     g.add_argument('--verify', action='store_true', help='只核对行数')
     ap.add_argument('--dry-run', action='store_true', help='只显示将要做什么')
+    ap.add_argument('--force', action='store_true', help='跳过保护，强制清空（有非基线数据时必须显式给出）')
     ap.add_argument('--db', default=DEFAULT_DB,
                     help='目标库（默认测试库 campus_trade_test；动演示库须显式传 campus_trade）')
     ap.add_argument('--exclude-user', nargs='*', default=[], help='捕获时排除的用户 id')

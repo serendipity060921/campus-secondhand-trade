@@ -1,0 +1,19 @@
+{
+ "base": "http://127.0.0.1:8082",
+ "rounds": 4,
+ "passed": 2,
+ "total": 2,
+ "results": [
+  {
+   "name": "★ 每一轮都只有 1 次支付成功",
+   "ok": true,
+   "detail": "4/4 轮正确"
+  },
+  {
+   "name": "★ 没有出现重复扣款（余额只减一次）",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "generated_at": "2026-12-02 16:03:32"
+}
