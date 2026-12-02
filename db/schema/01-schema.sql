@@ -378,3 +378,34 @@ CREATE TABLE `admin_log` (
  *   SHOW CREATE TABLE `report`;                     -- v0.13 举报表
  *   SHOW CREATE TABLE `admin_log`;                  -- v0.13 管理员操作日志表
  * ========================================================================== */
+
+
+-- ============================================================
+--  v0.20 模拟支付：钱包与流水
+--  说明：仅用于演示"模拟支付"，不涉及真实资金；不放 user.balance
+--        是为了让账务独立（可对账、可审计）。
+-- ============================================================
+CREATE TABLE `wallet` (
+    `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '钱包ID',
+    `user_id`     BIGINT UNSIGNED NOT NULL                COMMENT '用户ID',
+    `balance`     DECIMAL(12, 2)  NOT NULL DEFAULT 0.00   COMMENT '可用余额（元）',
+    `version`     INT             NOT NULL DEFAULT 0      COMMENT '乐观锁版本号',
+    `create_time` DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_wallet_user` (`user_id`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '钱包（模拟支付余额）';
+
+CREATE TABLE `wallet_flow` (
+    `id`             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '流水ID',
+    `user_id`        BIGINT UNSIGNED NOT NULL                COMMENT '用户ID',
+    `biz_type`       TINYINT         NOT NULL                COMMENT ' biz：1充值 2支付 3退款',
+    `biz_no`         VARCHAR(64)     NOT NULL                COMMENT '业务单号（订单号/请求号）',
+    `amount`         DECIMAL(12, 2)  NOT NULL                COMMENT '正数入账，负数出账',
+    `balance_after`  DECIMAL(12, 2)  NOT NULL                COMMENT '记账后余额快照',
+    `idempotent_key` VARCHAR(96)     NOT NULL                COMMENT '幂等键：biz_type:biz_no',
+    `create_time`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_flow_idempotent` (`idempotent_key`),
+    KEY `idx_flow_user_time` (`user_id`, `create_time`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '钱包流水（只追加）';
