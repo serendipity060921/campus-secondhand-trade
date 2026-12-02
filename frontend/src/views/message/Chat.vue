@@ -60,7 +60,9 @@ const hasMore = computed(() => messages.value.length < total.value)
 /** 是否是我发出的消息 */
 /** 是否是订单系统卡片（v0.21，后端 message.type=3） */
 function isOrderCard(msg) {
-  return msg && msg.type === 3
+  // 只显示"发给我的"卡片：卡片文案是分角色的（卖家看到"等待你发货"、买家看到"等待你确认收货"），
+  // 会话是双方共享的，若不做过滤，卖家会看到本该给买家的"去收货"卡片（BUG-30）。
+  return msg && msg.type === 3 && msg.toUserId === myId.value
 }
 
 /** 卡片正文：第一行标题，其余为说明 */
