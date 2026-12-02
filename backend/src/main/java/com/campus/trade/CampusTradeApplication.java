@@ -13,6 +13,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @author 毕业设计
  */
 @SpringBootApplication
+@org.springframework.scheduling.annotation.EnableScheduling
 @MapperScan("com.campus.trade.mapper")
 public class CampusTradeApplication {
 

@@ -409,3 +409,23 @@ CREATE TABLE `wallet_flow` (
     UNIQUE KEY `uk_flow_idempotent` (`idempotent_key`),
     KEY `idx_flow_user_time` (`user_id`, `create_time`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '钱包流水（只追加）';
+
+
+CREATE TABLE `payment` (
+    `id`             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '支付单ID',
+    `pay_no`         VARCHAR(32)     NOT NULL                COMMENT '支付单号',
+    `order_id`       BIGINT UNSIGNED NOT NULL                COMMENT '订单ID',
+    `order_no`       VARCHAR(32)     NOT NULL                COMMENT '订单号快照',
+    `user_id`        BIGINT UNSIGNED NOT NULL                COMMENT '付款人（买家）',
+    `amount`         DECIMAL(10, 2)  NOT NULL                COMMENT '支付金额（元）',
+    `status`         TINYINT         NOT NULL DEFAULT 0      COMMENT '0待支付 1已支付 2已退款 3已关闭',
+    `idempotent_key` VARCHAR(96)     NOT NULL                COMMENT '客户端幂等键',
+    `expire_at`      DATETIME        NOT NULL                COMMENT '支付截止时间',
+    `pay_time`       DATETIME                 DEFAULT NULL   COMMENT '支付成功时间',
+    `refund_time`    DATETIME                 DEFAULT NULL   COMMENT '退款时间',
+    `create_time`    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_pay_no` (`pay_no`),
+    UNIQUE KEY `uk_pay_order` (`order_id`),
+    KEY `idx_pay_expire` (`status`, `expire_at`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '支付单（模拟支付）';
