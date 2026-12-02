@@ -10,6 +10,8 @@ import { actionsFor, statusHint as hintOf } from '@/utils/orderActions'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getOrderDetail, updateOrderStatus } from '@/api/order'
+import { payOrder, refundOrder, newRequestId } from '@/api/payment'
+import { useWallet } from '@/composables/useWallet'
 import { demoImage, resolveImageUrl } from '@/utils/product'
 import StateError from '@/components/states/StateError.vue'
 import EvaluationDialog from '@/components/evaluation/EvaluationDialog.vue'
@@ -94,33 +96,15 @@ const isSeller = computed(() => order.value?.myRole === 'seller')
  * 前端如果继续只认"完成/取消"，这三个状态在界面上就依然不可达（等于没做）。
  * 这里把"当前状态 × 我是谁 → 能做什么"集中成一份数据，模板只负责渲染。
  */
-/** 模拟支付余额（待付款时显示，方便用户先充值） */
-const walletBalance = ref(null)
-
-async function loadWallet() {
-  try {
-    const res = await getWallet()
-    walletBalance.value = res?.data?.balance ?? null
-  } catch (e) {
-    walletBalance.value = null
-  }
-}
+/** 模拟支付余额：与顶栏共用同一份状态（useWallet 是模块级单例） */
+const { balanceText: walletBalanceText, load: loadWallet } = useWallet()
 
 /** 模拟充值（演示用：直接给余额加数字） */
+const { recharge: rechargeFromComposable } = useWallet()
+
+/** 模拟充值（复用 composable：成功后共享余额会一起刷新） */
 async function handleRecharge() {
-  try {
-    const { value } = await ElMessageBox.prompt('请输入充值金额（1~1000 元，模拟充值）', '模拟充值', {
-      confirmButtonText: '确认充值',
-      cancelButtonText: '取消',
-      inputPattern: /^\d+(\.\d{1,2})?$/,
-      inputErrorMessage: '请输入正确的金额'
-    })
-    await rechargeWallet({ amount: value, requestId: newRequestId() })
-    ElMessage.success('充值成功（模拟）')
-    await loadWallet()
-  } catch (e) {
-    /* 取消或校验失败 */
-  }
+  await rechargeFromComposable()
 }
 
 const stateActions = computed(() => {
@@ -169,7 +153,7 @@ async function handleAdvance(action) {
       // 模拟支付：扣余额 + 订单 0→1（幂等键每次点击生成一次）
       res = await payOrder({ orderId: order.value.id, requestId: newRequestId() })
       ElMessage.success(res.message || '支付成功（模拟）')
-      await loadWallet()
+      await loadWallet()  // 刷新共享余额（顶栏同步更新）
     } else if (action.kind === 'refund') {
       res = await refundOrder({ orderId: order.value.id, reason: reason || undefined })
       ElMessage.success(res.message || '退款成功（模拟）')

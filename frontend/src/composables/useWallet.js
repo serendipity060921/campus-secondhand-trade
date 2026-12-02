@@ -11,10 +11,13 @@ import { getWallet, rechargeWallet, newRequestId } from '@/api/payment'
  *
  * 注意：**模拟支付，非真实资金**。
  */
+// ★ 模块级状态：顶栏与订单详情页共享同一份余额，
+//   否则支付后顶栏不会刷新（每处 useWallet() 都会各建一份 ref）。
+const balance = ref(null)
+const loading = ref(false)
+
 export function useWallet() {
   const userStore = useUserStore()
-  const balance = ref(null)
-  const loading = ref(false)
 
   const balanceText = computed(() => {
     if (balance.value === null || balance.value === undefined) return '--'
