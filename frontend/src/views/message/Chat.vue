@@ -20,6 +20,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getChatPeer, getMessageHistory, markMessageRead, sendMessage } from '@/api/message'
 import { useUserStore } from '@/store/user'
+import { isOrderCard as isOrderCardRaw, cardTitle, cardDesc, cardActionLabel, orderCardActionPath } from '@/utils/orderCard'
 import { useChatStore } from '@/store/chat'
 import chatSocket from '@/utils/websocket'
 import StateError from '@/components/states/StateError.vue'
@@ -58,31 +59,14 @@ const myId = computed(() => userStore.userInfo?.id)
 const hasMore = computed(() => messages.value.length < total.value)
 
 /** 是否是我发出的消息 */
-/** 是否是订单系统卡片（v0.21，后端 message.type=3） */
+/** 卡片只显示发给我的（BUG-30 回归：规则在 utils/orderCard.js） */
 function isOrderCard(msg) {
-  // 只显示"发给我的"卡片：卡片文案是分角色的（卖家看到"等待你发货"、买家看到"等待你确认收货"），
-  // 会话是双方共享的，若不做过滤，卖家会看到本该给买家的"去收货"卡片（BUG-30）。
-  return msg && msg.type === 3 && msg.toUserId === myId.value
+  return isOrderCardRaw(msg, myId.value)
 }
 
-/** 卡片正文：第一行标题，其余为说明 */
-function cardTitle(msg) {
-  return (msg.content || '').split('\n')[0]
-}
-function cardDesc(msg) {
-  return (msg.content || '').split('\n').slice(1).join(' ')
-}
-
-/** 卡片按钮文案（只有"该你动手"的阶段才有） */
-function cardActionLabel(msg) {
-  if (msg.action === 'DELIVER') return '去发货'
-  if (msg.action === 'RECEIVE') return '去收货'
-  return ''
-}
-
-/** 点卡片按钮 → 跳到该订单详情，在那里完成操作 */
 function goOrder(msg) {
-  if (msg.orderId) router.push(`/orders/${msg.orderId}`)
+  const path = orderCardActionPath(msg)
+  if (path) router.push(path)
 }
 
 function isMine(msg) {
