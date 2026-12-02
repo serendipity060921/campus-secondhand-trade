@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>焦点诊断页 · 校园二手交易平台</title>
+  <style>
+    body { margin: 0; padding: 20px; font-family: "Microsoft YaHei", monospace; background: #f7f8f5; color: #1a1d19; }
+    h1 { font-size: 18px; margin: 0 0 12px; }
+    .row { margin: 4px 0; font-size: 13px; }
+    .k { color: #5c6159; display: inline-block; width: 190px; }
+    .v { font-weight: 600; }
+    .ok { color: #35603f; }
+    .warn { color: #8c3b5a; }
+    #log { margin-top: 14px; padding: 12px; background: #fff; border: 1px solid #dcdfd8; border-radius: 6px;
+           height: 46vh; overflow: auto; font-size: 12px; line-height: 1.7; white-space: pre-wrap; }
+    .t { color: #8a8f86; }
+    .hit { background: #f5e6eb; }
+    button { margin-top: 10px; padding: 6px 14px; border: 1px solid #c9ccc4; background: #fff; cursor: pointer; border-radius: 4px; }
+    .tip { margin-top: 10px; font-size: 12px; color: #5c6159; line-height: 1.7; }
+  </style>
+</head>
+<body>
+  <h1>焦点诊断页（排查“Win+D 后又弹回”）</h1>
+  <div class="row"><span class="k">浏览器标识</span><span class="v" id="ua">-</span></div>
+  <div class="row"><span class="k">是否为“应用窗口”(PWA)</span><span class="v" id="pwa">-</span></div>
+  <div class="row"><span class="k">display-mode</span><span class="v" id="mode">-</span></div>
+  <div class="row"><span class="k">页面可见性</span><span class="v" id="vis">-</span></div>
+  <div class="row"><span class="k">焦点/失焦次数</span><span class="v" id="cnt">focus 0 / blur 0</span></div>
+
+  <div class="tip">
+    用法：<b>1</b> 保持本页在前台 → <b>2</b> 按 <b>Win + D</b>（回到桌面）→ <b>3</b> 等 3~5 秒 →
+    <b>4</b> 回到本页看下面日志。<br />
+    如果按下 Win+D 后浏览器<b>自己回到前台</b>，日志里会看到 <span class="hit">focus() 调用</span> 的堆栈，
+    那就是“谁在抢焦点”的直接证据。
+  </div>
+
+  <button id="clear">清空日志</button>
+  <div id="log"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id)
+    const logEl = $('log')
+    let focusCnt = 0, blurCnt = 0
+
+    function ts() {
+      const d = new Date()
+      return d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0')
+    }
+    function log(msg, hit) {
+      const line = document.createElement('div')
+      if (hit) line.className = 'hit'
+      line.innerHTML = '<span class="t">[' + ts() + ']</span> ' + msg
+      logEl.appendChild(line)
+      logEl.scrollTop = logEl.scrollHeight
+    }
+
+    // ── 基本信息 ──
+    $('ua').textContent = navigator.userAgent
+    const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+                       window.matchMedia('(display-mode: window-controls-overlay)').matches ||
+                       window.navigator.standalone === true
+    $('pwa').textContent = standalone ? '是（很可能是应用窗口，行为与标签页不同）' : '否'
+    $('pwa').className = 'v ' + (standalone ? 'warn' : 'ok')
+    const modes = ['browser', 'standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay']
+    $('mode').textContent = modes.filter((m) => window.matchMedia('(display-mode: ' + m + ')').matches).join(', ') || 'browser'
+    $('vis').textContent = document.visibilityState
+
+    // ── 监听焦点/可见性变化 ──
+    window.addEventListener('focus', () => { focusCnt++; refreshCnt(); log('window 获得焦点') })
+    window.addEventListener('blur', () => { blurCnt++; refreshCnt(); log('window 失去焦点') })
+    document.addEventListener('visibilitychange', () => {
+      $('vis').textContent = document.visibilityState
+      log('页面可见性 → ' + document.visibilityState)
+    })
+    function refreshCnt() { $('cnt').textContent = 'focus ' + focusCnt + ' / blur ' + blurCnt }
+
+    // ── 关键：拦截"抢焦点"的 API，记录调用堆栈 ──
+    const origWindowFocus = window.focus.bind(window)
+    window.focus = function () {
+      log('⚠ window.focus() 被调用（谁在抢焦点见下方堆栈）', true)
+      log(escapeHtml(new Error().stack || '(无堆栈)'))
+      return origWindowFocus()
+    }
+
+    const origElFocus = HTMLElement.prototype.focus
+    HTMLElement.prototype.focus = function () {
+      // 只报"非输入框"的 focus 调用，避免刷屏；输入框聚焦是正常的
+      const tag = (this.tagName || '').toLowerCase()
+      if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+        log('⚠ element.focus() 被调用：<' + tag + ' class="' + (this.className || '') + '">', true)
+        log(escapeHtml(new Error().stack || '(无堆栈)'))
+      }
+      return origElFocus.apply(this, arguments)
+    }
+
+    const origOpen = window.open
+    window.open = function () {
+      log('⚠ window.open() 被调用', true)
+      log(escapeHtml(new Error().stack || '(无堆栈)'))
+      return origOpen.apply(window, arguments)
+    }
+
+    if (window.Notification && Notification.requestPermission) {
+      const origNP = Notification.requestPermission.bind(Notification)
+      Notification.requestPermission = function () {
+        log('⚠ Notification.requestPermission() 被调用', true)
+        log(escapeHtml(new Error().stack || '(无堆栈)'))
+        return origNP()
+      }
+    }
+
+    $('clear').onclick = () => { logEl.innerHTML = ''; focusCnt = 0; blurCnt = 0; refreshCnt() }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+    }
+
+    log('诊断页就绪，已开始记录。')
+    log('提示：本页不加载业务代码（不连 WebSocket、不轮询），因此可以区分“本站业务代码”与“浏览器/扩展”。')
+  </script>
+</body>
+</html>
