@@ -94,6 +94,35 @@ const isSeller = computed(() => order.value?.myRole === 'seller')
  * 前端如果继续只认"完成/取消"，这三个状态在界面上就依然不可达（等于没做）。
  * 这里把"当前状态 × 我是谁 → 能做什么"集中成一份数据，模板只负责渲染。
  */
+/** 模拟支付余额（待付款时显示，方便用户先充值） */
+const walletBalance = ref(null)
+
+async function loadWallet() {
+  try {
+    const res = await getWallet()
+    walletBalance.value = res?.data?.balance ?? null
+  } catch (e) {
+    walletBalance.value = null
+  }
+}
+
+/** 模拟充值（演示用：直接给余额加数字） */
+async function handleRecharge() {
+  try {
+    const { value } = await ElMessageBox.prompt('请输入充值金额（1~1000 元，模拟充值）', '模拟充值', {
+      confirmButtonText: '确认充值',
+      cancelButtonText: '取消',
+      inputPattern: /^\d+(\.\d{1,2})?$/,
+      inputErrorMessage: '请输入正确的金额'
+    })
+    await rechargeWallet({ amount: value, requestId: newRequestId() })
+    ElMessage.success('充值成功（模拟）')
+    await loadWallet()
+  } catch (e) {
+    /* 取消或校验失败 */
+  }
+}
+
 const stateActions = computed(() => {
   const o = order.value
   if (!o) return []
@@ -135,12 +164,23 @@ async function handleAdvance(action) {
     }
   }
   try {
-    const res = await updateOrderStatus({
-      orderId: order.value.id,
-      status: action.to,
-      cancelReason: reason || undefined
-    })
-    ElMessage.success(res.message || '操作成功')
+    let res
+    if (action.kind === 'pay') {
+      // 模拟支付：扣余额 + 订单 0→1（幂等键每次点击生成一次）
+      res = await payOrder({ orderId: order.value.id, requestId: newRequestId() })
+      ElMessage.success(res.message || '支付成功（模拟）')
+      await loadWallet()
+    } else if (action.kind === 'refund') {
+      res = await refundOrder({ orderId: order.value.id, reason: reason || undefined })
+      ElMessage.success(res.message || '退款成功（模拟）')
+    } else {
+      res = await updateOrderStatus({
+        orderId: order.value.id,
+        status: action.to,
+        cancelReason: reason || undefined
+      })
+      ElMessage.success(res.message || '操作成功')
+    }
     load()
   } catch (e) {
     /* 拦截器已提示 */
@@ -155,7 +195,10 @@ function contactCounterpart() {
   })
 }
 
-onMounted(load)
+onMounted(() => {
+  load()
+  loadWallet()
+})
 </script>
 
 <template>

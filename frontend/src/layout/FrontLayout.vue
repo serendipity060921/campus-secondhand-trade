@@ -11,12 +11,14 @@ import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/store/user'
 import { useChatStore } from '@/store/chat'
 import { useOrderBadge } from '@/composables/useOrderBadge'
+import { useWallet } from '@/composables/useWallet'
 import { APP_VERSION, APP_VERSION_LABEL } from '@/utils/version'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 const { total: orderPendingTotal, orderEntryPath, orderHint } = useOrderBadge()
+const { balanceText: walletBalanceText, recharge: handleRecharge } = useWallet()
 const chatStore = useChatStore()
 
 // v0.14：登录状态下初始化实时连接（含页面刷新：从 localStorage 恢复登录态后重连）
@@ -129,6 +131,15 @@ async function handleLogout() {
 
         <div class="header-right">
           <!-- v0.09 顶部搜索框：首页顶部即可直接搜索商品，回车跳到搜索结果页 -->
+          <el-tooltip
+            v-if="userStore.isLogin"
+            content="模拟支付余额（点击充值，非真实资金）"
+            placement="bottom"
+          >
+            <button type="button" class="wallet-chip" @click="handleRecharge">
+              余额 <b>¥{{ walletBalanceText }}</b>
+            </button>
+          </el-tooltip>
           <el-input
             v-model="searchKeyword"
             class="header-search"
@@ -217,6 +228,23 @@ async function handleLogout() {
 </template>
 
 <style scoped>
+.wallet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--ct-paper-200, #e2e4dd);
+  border-radius: 999px;
+  background: var(--ct-paper-50, #fafaf6);
+  color: #4a544d;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wallet-chip b { color: #8a9a6b; }
+.wallet-chip:hover { border-color: #8a9a6b; }
+
 .order-badge {
   margin-left: 2px;
   transform: translateY(-6px) scale(0.82);

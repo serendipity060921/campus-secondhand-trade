@@ -10,6 +10,7 @@
  */
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { actionsFor } from '@/utils/orderActions'
+import { payOrder, refundOrder, newRequestId } from '@/api/payment'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getBuyOrders, getSellOrders, updateOrderStatus } from '@/api/order'
@@ -99,7 +100,14 @@ async function handleStatusChange(item, status) {
     return
   }
   try {
-    const res = await updateOrderStatus({ orderId: item.id, status })
+    let res
+    if (act?.kind === 'pay') {
+      res = await payOrder({ orderId: item.id, requestId: newRequestId() })
+    } else if (act?.kind === 'refund') {
+      res = await refundOrder({ orderId: item.id })
+    } else {
+      res = await updateOrderStatus({ orderId: item.id, status })
+    }
     ElMessage.success(res.message || '操作成功')
     load()
   } catch (e) {

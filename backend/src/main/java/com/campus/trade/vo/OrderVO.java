@@ -14,6 +14,8 @@ import java.time.LocalDateTime;
 public class OrderVO implements Serializable {
 
     private static final long serialVersionUID = 1L;
+    /** 支付方式：1 模拟支付（v0.20） */
+    private Integer payType;
 
     /** 订单ID */
     private Long id;

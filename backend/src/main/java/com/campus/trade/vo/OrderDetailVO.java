@@ -33,6 +33,8 @@ public class OrderDetailVO extends OrderVO {
     /** 支付时间（预留字段，本模块为空） */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime payTime;
+    /** 支付方式：1 模拟支付（v0.20） */
+    private Integer payType;
 
     /** 卖家交付时间（预留字段） */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

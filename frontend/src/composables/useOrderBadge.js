@@ -11,8 +11,8 @@ import { getBuyOrders, getSellOrders } from '@/api/order'
  * 并在数量增加时弹一次通知（点击直达对应列表）。
  *
  * 口径：
- *   · 卖家待办 = 我的订单里 status ∈ {0 待交易, 1 待交付}（需要我标记交付）
- *   · 买家待办 = status = 2 待收货（需要我确认收货）
+ *   · 卖家待办 = status = 1 待发货（我需要发货/交付）
+ *   · 买家待办 = status ∈ {0 待付款, 2 待收货}（我要付钱 / 我要确认收货）
  *
  * 为什么不用后端新接口：仅新增统计接口会拉低后端覆盖率、且演示前不宜动状态机周边；
  * 两条列表请求每 30s 一次，对演示规模完全够用。
@@ -60,8 +60,8 @@ export function useOrderBadge() {
       ])
       const sellRows = sell?.data?.records || []
       const buyRows = buy?.data?.records || []
-      sellPending.value = sellRows.filter((o) => o.status === 0 || o.status === 1).length
-      buyPending.value = buyRows.filter((o) => o.status === 2).length
+      sellPending.value = sellRows.filter((o) => o.status === 1).length
+      buyPending.value = buyRows.filter((o) => o.status === 0 || o.status === 2).length
       ready.value = true
 
       // 数量增加时提醒（首次加载不提醒，避免一登录就弹）
