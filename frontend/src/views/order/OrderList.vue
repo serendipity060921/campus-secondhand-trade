@@ -33,11 +33,16 @@ const activeStatus = ref('all')
 
 const query = reactive({ page: 1, size: 10 })
 
+// v0.20：状态 0 的语义是"待付款"，并补上 1 待发货 / 2 待收货 / 5 已退款
+// —— 原来只有 4 个标签，卖家家想筛"待发货"只能靠翻页，学生实测时以为"订单没显示"
 const statusTabs = [
   { name: 'all', label: '全部' },
-  { name: '0', label: '待交易' },
+  { name: '0', label: '待付款' },
+  { name: '1', label: '待发货' },
+  { name: '2', label: '待收货' },
   { name: '3', label: '已完成' },
-  { name: '4', label: '已取消' }
+  { name: '4', label: '已取消' },
+  { name: '5', label: '已退款' }
 ]
 
 const pageTitle = computed(() => (props.role === 'buy' ? '我买到的' : '我卖出的'))
