@@ -1,5 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ElNotification } from 'element-plus'
+import { noSync } from '@/utils/debugFlags'
 import { useUserStore } from '@/store/user'
 import { getBuyOrders, getSellOrders } from '@/api/order'
 
@@ -94,7 +95,12 @@ export function useOrderBadge() {
 
   onMounted(() => {
     refresh()
-    timer = window.setInterval(refresh, POLL_MS)
+    // 排查开关：?nosync=1 时不轮询、不弹通知
+  if (noSync()) {
+    console.warn("[debug] nosync 生效：跳过订单轮询与通知")
+    return { total, sellPending, buyPending, ready, refresh, orderEntryPath, orderHint }
+  }
+  timer = window.setInterval(refresh, POLL_MS)
   })
   onBeforeUnmount(() => {
     if (timer) window.clearInterval(timer)

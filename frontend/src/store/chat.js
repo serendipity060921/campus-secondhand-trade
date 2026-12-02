@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ElNotification } from 'element-plus'
 import chatSocket from '@/utils/websocket'
+import { noSync } from '@/utils/debugFlags'
 import { getMessageUnreadTotal, getOnlineStatus } from '@/api/message'
 import { useUserStore } from '@/store/user'
 
@@ -35,7 +36,12 @@ export const useChatStore = defineStore('chat', {
     /** 登录后调用一次：建立连接并注册全局事件处理 */
     init() {
       if (this.initialized) {
-        chatSocket.connect()
+        // 排查开关：?nosync=1 时不建立长连接
+    if (noSync()) {
+      console.warn("[debug] nosync 生效：跳过 WebSocket 连接")
+      return
+    }
+    chatSocket.connect()
         return
       }
       this.initialized = true
