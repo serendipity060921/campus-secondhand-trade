@@ -59,6 +59,9 @@ def code_of(resp):
 def case(sid, group, name, ok, detail=''):
     RESULTS.append(dict(id=sid, group=group, name=name, ok=bool(ok), detail=str(detail)))
     print(f"  {'✓' if ok else '✗'} {sid:<4} {name}" + (f"    {detail}" if detail else ''))
+    if not ok:
+        # GitHub Actions 会把 ::error:: 渲染成注解 —— 看不到日志时这是唯一能拿到失败原因的通道
+        print(f'::error::[{sid}] {name} {detail}')
     return bool(ok)
 
 

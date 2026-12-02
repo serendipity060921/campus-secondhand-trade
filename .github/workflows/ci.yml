@@ -579,6 +579,16 @@ jobs:
           done
           echo "❌ 后端 180 秒内未就绪"; tail -60 /tmp/backend.log; exit 1
 
+      # ===== v0.21：资金安全 / 并发 / 对账 =====
+      # 放在"刚启动后端、还没跑任何业务用例"的位置：这些用例会创建订单并消耗在售商品，
+      # 若放在 E2E 之后，前面的套件可能把商品买光，导致"找不到可下单商品"而假失败。
+      - name: 资金接口安全测试（16 条：认证 / 越权 / 金额校验 / 重复支付 / 限流）
+        run: python3 tests/security/test-payment-security.py
+      - name: 并发支付测试（4 轮 × 2 并发，断言不重复扣款）
+        run: python3 tests/concurrency/test-payment-concurrency.py
+      - name: 钱包对账（balance == SUM(flow.amount)）
+        run: python3 tools/reconcile-wallet.py
+
       - name: 跑部署验证（D1–D28，经 Nginx）
         run: |
           set -o pipefail
@@ -665,14 +675,8 @@ jobs:
       #    本地 12/12 通过。先不阻断，修复后请去掉 continue-on-error。
       # ===== v0.20 模拟支付：自带数据准备（自己下单），不依赖基线，故设为阻断 =====
       # ===== v0.21 资金安全与一致性（新增）=====
-      - name: 资金接口安全测试（16 条：认证 / 越权 / 金额校验 / 重复支付 / 限流）
-        run: python3 tests/security/test-payment-security.py
 
-      - name: 并发支付测试（4 轮 × 2 并发，断言不重复扣款）
-        run: python3 tests/concurrency/test-payment-concurrency.py
 
-      - name: 钱包对账（balance == SUM(flow.amount)）
-        run: python3 tools/reconcile-wallet.py
 
       - name: 模拟支付界面验证（19 条：支付 → 发货 → 退款回余额）
         env:
