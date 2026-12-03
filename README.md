@@ -93,33 +93,29 @@ campus-secondhand-trade/
 │   ├── test-data/                  # 仅测试用的造数脚本（勿在生产执行）
 │   └── 常用查询.sql                 # 排查问题常用的 SQL 片段
 │
-├── tests/                          # 测试资产（v0.16 起从 docs/ 迁出）
-│   ├── api/                        # 接口级用例：v0.10 全量 / v0.11~v0.15 专项
-│   └── e2e/                        # 浏览器端到端：主业务闭环、管理后台、实时私信
+├── tests/                          # 测试资产（按类型分目录，见各目录内 README）
+│   ├── api/                        # 接口级用例（含部署验证 D1–D28、安全套件 52 条）
+│   ├── e2e/                        # 浏览器端到端（主闭环 / 支付 19 / 卡片与结算 11 / 评价）
+│   ├── security/                   # 资金接口安全（16 条：认证 / 越权 / 金额 / 重复支付 / 限流）
+│   ├── concurrency/                # 并发支付（两线程同时支付同一订单，断言不重复扣款）
+│   └── unit/                       # 前端纯函数用例（node 直跑）
 │
-├── tools/                          # 工具与生成器
-│   ├── load-test.py                # 压测脚本（含数据库语句数统计）
-│   ├── recommend-eval.py           # 推荐算法离线评测（6 种策略对比）
-│   ├── gen-db-doc.py               # 由 information_schema 生成数据库说明书
-│   ├── gen-test-doc.py             # 由测试结果生成用例表与测试报告
-│   └── 打开数据库(HeidiSQL).bat      # 常用运维小工具
+├── tools/                          # 工具与生成器（**索引见 tools/README.md**）
+│   ├── check-*.py                  # 纪律检查（令牌 / 限流 / 状态 / 文档一致性 / 需求覆盖）→ CI 阻断
+│   ├── gen-*.py                    # 材料生成（论文图、测试用例表、报告、PPT）
+│   ├── *-data.py / *-flow.py       # 数据维护（播种、清理、补账、对账）
+│   ├── archive/                    # 一次性工具留痕（不参与流程）
+│   └── dev/                        # 调试工具（含焦点诊断页 diag.html）
 │
-├── docs/                           # 文档（只放文档，不放代码）
-│   ├── api.md                      # 接口文档（53 个接口 + WebSocket 协议）
-│   ├── 数据库说明.md                 # 10 张表逐字段说明（自动生成）
-│   ├── 推荐算法说明.md               # 算法设计与离线实验数据
-│   ├── 缓存与限流说明.md             # 缓存策略与压测对比
-│   ├── 管理后台说明.md               # 后台功能与权限设计
-│   ├── 实时通信说明.md               # WebSocket 协议与可靠性设计
-│   ├── 部署说明.md                  # 部署手册（Docker / Windows 两条路径）
-│   ├── 数据库查看指南.md             # 怎么看库、常用查询
-│   ├── test-cases.md / docs/archive/2026-11/test-report-v0.10.md
-│   ├── milestones/                 # 各版本里程碑详解（由 README 拆分而来）
-│   └── test-evidence/              # 测试证据截图（按版本）
+├── docs/                           # 文档（现行文档在根目录，历史材料在 archive/）
+│   ├── figures/                    # 论文插图（状态机 / 三表关系 / 支付时序）
+│   ├── story-evidence/             # 用户故事截图证据
+│   └── archive/2026-11/            # 历史报告与过期材料（留痕，不参与一致性检查）
 │
-└── deploy/                         # 部署配置
-    ├── docker/                     # docker-compose + 前后端 Dockerfile + 容器版 Nginx
-    └── windows/                    # Windows 原生一键启停脚本 + Nginx 配置
+├── deploy/                         # 部署：windows/（Nginx + 启动脚本）、docker/（compose）
+│
+└── .github/workflows/ci.yml        # CI：设计令牌 / 前端构建 / 后端编译+覆盖率 / 安全 / 部署验证
+│
 ```
 
 ---
