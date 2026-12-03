@@ -11,6 +11,7 @@
  *   · GET /evaluation/received/{id}     该卖家收到的评价（含商品名与星级）
  */
 import { computed, onMounted, ref, watch } from 'vue'
+import { useUserStore } from '@/store/user'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import request from '@/api/request'
@@ -23,6 +24,11 @@ const router = useRouter()
 const sellerId = computed(() => Number(route.params.id))
 const seller = ref(null)
 const loading = ref(true)
+const userStore = useUserStore()
+
+/** 是否在看自己的主页（此前会空白，没有任何提示） */
+const isSelfHome = computed(() => !!userStore.userInfo?.id && Number(sellerId.value) === Number(userStore.userInfo.id))
+
 const activeTab = ref('onSale')
 
 const onSale = ref([])

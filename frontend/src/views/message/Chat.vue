@@ -67,6 +67,14 @@ const inputContent = ref('')
 const listRef = ref(null)
 
 const myId = computed(() => userStore.userInfo?.id)
+
+/**
+ * 是否在与自己聊天。
+ *
+ * 此前 `chat/{自己的id}` 会正常进入页面，但 peer 信息与消息都为空 → 页面一片空白，
+ * 看起来像"页面坏了"。明确提示比空白好。
+ */
+const isSelfChat = computed(() => !!myId.value && Number(PEER_ID) === Number(myId.value))
 const hasMore = computed(() => messages.value.length < total.value)
 
 /** 是否是我发出的消息 */
