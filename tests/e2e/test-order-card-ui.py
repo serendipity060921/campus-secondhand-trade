@@ -106,7 +106,27 @@ def main():
     prods = http('GET', '/product/list?page=1&size=50')['data']['records']
     cands = [p for p in prods if p.get('status') == 1 and p.get('sellerId') == seller_id]
     if not cands:
-        raise SystemExit('  找不到 admin 的在售商品，无法创建订单')
+        # 自给自足：CI 上其他 UI 套件可能已经把演示库的在售商品买光，
+        # 这里由卖家自己发一件再下单，避免"找不到商品"就整条套件失败。
+        print('  ℹ 演示库没有 admin 的在售商品，现场发布一件用于验证')
+        title = f'卡片套件临时商品-{int(time.time())}'
+        pub = http('POST', '/product/publish', {
+            'title': title,
+            'description': '订单卡片套件自建数据，用于验证卡片推送与结算',
+            'price': 15.0,
+            'categoryId': 8,
+            'conditionLevel': 1,
+            'tradePlace': '3号宿舍楼下',
+            'deliveryType': 1,
+            'images': [],
+        }, seller_token)
+        new_id = (pub.get('data') or {}).get('id')
+        if not new_id:
+            raise SystemExit(f'  发布临时商品失败：{pub}')
+        prods = http('GET', '/product/list?page=1&size=50')['data']['records']
+        cands = [p for p in prods if p.get('id') == new_id]
+        if not cands:
+            raise SystemExit('  临时商品未出现在列表中（可能被机审拦下）')
     prod = sorted(cands, key=lambda x: float(x['price']))[0]
     amount = float(prod['price'])
 

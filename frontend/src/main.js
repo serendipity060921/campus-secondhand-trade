@@ -1,3 +1,4 @@
+import './styles/error-banner.css'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import ElementPlus from 'element-plus'
@@ -26,24 +27,37 @@ function renderErrorBanner(msg) {
   try {
     const old = document.getElementById('ct-error-banner')
     if (old) old.remove()
+
     const bar = document.createElement('div')
     bar.id = 'ct-error-banner'
-    bar.style.cssText = [
-      'position:fixed', 'top:0', 'left:0', 'right:0', 'z-index:99999',
-      'display:flex', 'gap:12px', 'align-items:center', 'justify-content:center',
-      'padding:8px 14px', 'font:13px/1.5 "Microsoft YaHei",sans-serif',
-      'background:#8c3b5a', 'color:#fff', 'box-shadow:0 2px 8px rgba(0,0,0,.2)'
-    ].join(';')
-    bar.innerHTML = '<span>页面渲染出错：' +
-      String(msg).replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])).slice(0, 160) +
-      '</span><button style="padding:3px 10px;border:0;border-radius:4px;background:#fff;color:#8c3b5a;cursor:pointer">刷新</button>'
-    bar.querySelector('button').onclick = () => window.location.reload()
+    bar.className = 'ct-error-banner'
+
+    const text = document.createElement('span')
+    text.className = 'ct-error-banner__text'
+    text.textContent = '页面渲染出错：' + String(msg).slice(0, 160)
+
+    const btn = document.createElement('button')
+    btn.className = 'ct-error-banner__btn'
+    btn.type = 'button'
+    btn.textContent = '刷新'
+    btn.onclick = () => window.location.reload()
+
+    bar.append(text, btn)
     document.body.appendChild(bar)
+
     try {
-      localStorage.setItem('ct-last-error', JSON.stringify({ msg: String(msg).slice(0, 500), at: new Date().toISOString(), url: location.href }))
-    } catch (e) { /* ignore */ }
-  } catch (e) { /* ignore */ }
+      localStorage.setItem(
+        'ct-last-error',
+        JSON.stringify({ msg: String(msg).slice(0, 500), at: new Date().toISOString(), url: location.href })
+      )
+    } catch (e) {
+      /* 隐私模式下 localStorage 可能不可用，忽略 */
+    }
+  } catch (e) {
+    /* 提示条自身失败不能影响主流程 */
+  }
 }
+
 
 window.addEventListener('error', (e) => {
   if (e.target && e.target.tagName) return   // 资源加载错误由图片兜底处理

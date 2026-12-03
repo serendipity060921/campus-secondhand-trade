@@ -1,0 +1,52 @@
+/* 全局渲染错误提示条（v0.22）
+ *
+ * 为什么单独一个文件：此前这段样式是写在 main.js 里的内联字符串，
+ * 里面带 #8c3b5a / #fff 这类裸色值，直接触发了「设计令牌纪律」检查（CI 红）。
+ * 现在样式归 CSS，颜色一律走设计令牌。
+ */
+
+.ct-error-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--ct-z-overlay);
+  display: flex;
+  gap: var(--ct-space-3);
+  align-items: center;
+  justify-content: center;
+  padding: var(--ct-space-2) var(--ct-space-4);
+  font-family: var(--ct-font-sans);
+  font-size: var(--ct-text-sm);
+  line-height: var(--ct-leading-base);
+  background: var(--ct-ink-900);
+  color: var(--ct-text-inverse);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+}
+
+.ct-error-banner__text {
+  max-width: 72ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ct-error-banner__btn {
+  padding: 4px var(--ct-space-3);
+  border: 0;
+  border-radius: var(--ct-radius-sm);
+  background: var(--ct-paper-0);
+  color: var(--ct-ink-900);
+  font-family: inherit;
+  font-size: var(--ct-text-xs);
+  cursor: pointer;
+}
+
+.ct-error-banner__btn:hover {
+  background: var(--ct-paper-100);
+}
+
+.ct-error-banner__btn:focus-visible {
+  outline: 2px solid var(--ct-focus);
+  outline-offset: 2px;
+}
