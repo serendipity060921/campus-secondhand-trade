@@ -17,7 +17,7 @@ from docx.shared import Cm, Pt, RGBColor  # noqa: E402
 R = Path(r"D:\campus-secondhand-trade")
 FIG = R / "docs" / "figures"
 DATA = json.loads((R / "docs" / "_thesis_data.json").read_text(encoding="utf-8"))
-OUT = Path(r"D:\毕业设计交付\1-论文\黎钟_2023030203055_论文_完整版_20261203.docx")
+OUT = Path(r"D:\毕业设计交付\1-论文\黎钟_2023030203055_AI辅助下的校园二手交易平台_20261203.docx")
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
 doc = Document()
@@ -119,14 +119,14 @@ def page_break():
 for _ in range(2):
     doc.add_paragraph()
 for text, size in (("电子科技大学中山学院", 18), ("本科毕业设计（论文）", 26), ("", 12),
-                   ("校园二手交易平台的设计与实现", 22)):
+                   ("AI 辅助下的校园二手交易平台设计与实现", 21)):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     if text:
         _font(p.add_run(text), "黑体", size, bold=True)
 for _ in range(3):
     doc.add_paragraph()
-for k, v in (("学　　院", "计算机学院"), ("专　　业", "软件工程"), ("班　　级", "2023 级"),
+for k, v in (("学　　院", "计算机学院"), ("专　　业", "软件工程"), ("班　　级", "软工 23EF"),
              ("学　　号", "2023030203055"), ("姓　　名", "黎　钟"),
              ("指导教师", "彭　程、牛泽允"), ("完成日期", "2026 年 12 月")):
     p = doc.add_paragraph()
@@ -141,6 +141,11 @@ body("随着高校学生消费更新的加快，教材、数码配件、生活�
      "而校内的信息传递仍依赖即时通信群与公告栏，存在信息分散、成交无记录、纠纷无凭据等问题。"
      "本文设计并实现了一个面向校园场景的二手交易平台，围绕“发布—发现—沟通—交易—评价”的完整链路，"
      "重点解决交易过程缺少闭环与缺少质量保障两个问题。")
+body("本文的另一条主线是 AI 辅助开发的实践。在需求拆解、代码编写、测试用例生成、缺陷定位与文档撰写环节引入"
+     "AI 编程助手，形成“人工定方向、AI 出草稿、人工复核与验证”的协作方式；"
+     "并针对 AI 生成代码常见的“构建可过但运行期失败”“框架隐性约束被忽略”等问题，"
+     "建立了静态检查与全局兜底机制。实践表明，AI 辅助能显著提升开发与测试效率，"
+     "但必须配合可执行的校验手段，否则缺陷会以更隐蔽的形式出现。")
 body("系统采用前后端分离架构。后端基于 Spring Boot 3 与 MyBatis-Plus 实现，使用 MySQL 存储业务数据，"
      "Redis 承担商品列表与分类缓存、登录态与限流，WebSocket 提供消息实时推送；前端基于 Vue 3 与 "
      "Element Plus 构建，采用单页应用与组件化方式组织页面。系统共实现 15 张数据表、64 个接口与 6 个前端模块。")
@@ -170,6 +175,12 @@ body("The system adopts a front-end and back-end separated architecture. The bac
      "and MyBatis-Plus, using MySQL for business data, Redis for caches, login state and rate limiting, and "
      "WebSocket for real-time push. The front end is built with Vue 3 and Element Plus. The system contains 15 "
      "database tables, 64 interfaces and 6 front-end modules.")
+body("Another thread of this paper is the practice of AI-assisted development. AI coding assistants were "
+     "introduced in requirement decomposition, code writing, test case generation, defect localization and "
+     "documentation, forming a collaboration pattern of 'human decides direction, AI drafts, human reviews and "
+     "verifies'. For the typical problems of AI-generated code, such as code that builds successfully but fails "
+     "at runtime and ignored framework constraints, static checks and global fallbacks were established. Practice "
+     "shows that AI assistance improves efficiency, but must be accompanied by executable verification.")
 body("In business design, a six-state order state machine is implemented with virtual balance payment, completing "
      "payment timeout cancellation, payment idempotency, refund to balance and settlement to the seller. A "
      "rule-based content moderation mechanism and a report handling process are introduced. Each order stage is "
@@ -243,7 +254,9 @@ bullets([
     "（3）系统实现：实现虚拟余额支付与订单闭环（超时取消、幂等、退款、结算）、内容机器审核与举报处理、"
     "消息实时推送与订单卡片、评价与信用分等模块；",
     "（4）质量保障：建立分层自动化测试体系（1058 条用例，后端行覆盖率 88.80%），"
-    "并对真实使用中发现的 31 条缺陷进行根因分析与机制沉淀。",
+    "并对真实使用中发现的 31 条缺陷进行根因分析与机制沉淀；",
+    "（5）AI 辅助开发：在需求、编码、测试、缺陷定位与文档环节引入 AI 助手，"
+    "总结出“人工定方向、AI 出草稿、机制做校验”的协作方式，并分析其风险与边界。",
 ])
 
 h(2, "1.4　论文组织结构")
@@ -509,6 +522,26 @@ body("前端按“布局 + 页面 + 组件 + 组合式函数”组织：布局�
 body("健壮性方面，前端建立了三层兜底：其一是全局渲染错误捕获，组件渲染异常时在页面顶部显示可关闭的提示条"
      "并把错误写入本地存储，避免“白屏且无线索”；其二是图片加载失败的统一回退，避免展示“加载失败”占位；"
      "其三是构建产物更新后的自愈，检测到资源加载失败时自动刷新一次，减少“手动强刷”的运维成本。")
+h(2, "4.9　AI 辅助开发的实践与反思")
+body("本题目的完成过程大量借助 AI 编程助手，形成了一套相对稳定的协作方式，可分为四个环节，"
+     "每个环节都明确“谁负责判断、谁负责产出、用什么校验”。")
+table(["环节", "AI 承担的工作", "人工承担的工作", "校验手段"],
+      [["需求拆解", "把功能描述拆成用户故事与验收标准草案", "确定优先级与范围，删除不可验证的条目",
+        "逐条对照验收标准，确认可测"],
+       ["编码实现", "生成控制器、服务、单元测试与前端页面骨架", "确定分层与接口契约，审查业务规则",
+        "编译、单元测试、接口实测"],
+       ["测试生成", "生成边界用例与异常分支用例", "判断哪些边界真实存在、哪些是伪需求",
+        "覆盖率门禁 + 断言有效性检查"],
+       ["缺陷定位", "根据报错与堆栈给出候选根因", "验证根因、决定修复方案", "复现 → 修复 → 回归"],
+       ["文档撰写", "生成章节草稿、表格与示意图", "核对事实与数据，统一术语与口径", "数字与代码交叉核对"]],
+      widths=[2.4, 5.4, 4.6, 4.2], size=8.5)
+body("实践中最值得记录的是两类风险。第一类是“生成代码能构建但运行期失败”：AI 容易写出调用了未导入函数、"
+     "或引用了不存在的变量的模板代码，而这类错误在构建期与单元测试中都不会暴露；"
+     "本文的应对是增加全局渲染错误兜底与静态检查。第二类是“框架隐性约束被忽略”："
+     "例如页面过渡组件要求单一根节点，AI 生成的模板却常带多个顶层节点，导致离开该页时新页面空白；"
+     "本文的应对是把约束写成可执行脚本，纳入检查。")
+body("由此得到的结论是：AI 辅助的收益主要体现在“初稿速度”，而质量的来源仍是人工设定的约束与自动化的校验。"
+     "把 AI 产出当作待验证的候选，而不是可直接采信的结果，是使用它的前提。")
 page_break()
 
 # ════════════════════ 第 5 章 ════════════════════
@@ -607,14 +640,18 @@ bullets([
     "形成可对账的交易闭环；",
     "（3）实现了三类规则的内容机器审核与举报处理，配合人工复核形成内容治理链路；",
     "（4）建立了包含 1058 条用例的分层自动化测试体系，后端行覆盖率 88.80%，"
-    "并以缺陷日志与四类问题模式支撑持续改进。",
+    "并以缺陷日志与四类问题模式支撑持续改进；",
+    "（5）形成了 AI 辅助开发的协作方式，并识别出“构建可过、运行期失败”与“框架隐性约束被忽略”两类主要风险，"
+    "以静态检查与全局兜底加以控制。",
 ])
 h(2, "6.2　不足")
 body("系统仍存在不足：其一，支付为虚拟余额，未接入真实支付渠道，也未设计担保交易与提现流程；"
      "其二，内容审核以规则匹配为主，对图片内容与语义变体的识别能力有限；"
      "其三，推荐以规则与热度结合，尚未引入协同过滤等模型方法；"
      "其四，缺少求购发布、关注卖家与议价等社交化交易功能；"
-     "其五，缓存失效依赖人工梳理的数据依赖清单，尚未形成统一的命名空间与自动失效机制。")
+     "其五，缓存失效依赖人工梳理的数据依赖清单，尚未形成统一的命名空间与自动失效机制；"
+     "其六，AI 辅助的产出仍以“草稿”的形式进入流程，缺少对生成内容的批量静态校验，"
+     "部分风险依赖人工复核发现。")
 h(2, "6.3　展望")
 body("后续可从三个方向继续完善：一是引入图片与文本的多模态审核，提升违规内容识别率；"
      "二是把缓存组织为“实体—派生数据”两级命名空间，使失效按依赖自动传播；"
