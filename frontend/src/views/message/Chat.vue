@@ -355,8 +355,13 @@ function onEnter(event) {
 </script>
 
 <template>
-  <!-- 页面主标题（会话对象是动态值，视觉上由会话头承担） -->
-  <h1 class="sr-only">与 {{ peer?.nickname || '对方' }} 的聊天</h1>
+  <!-- ★ v0.22：整页用**单一根节点**包裹。
+       原因：FrontLayout 的 <router-view> 外层套了 <transition mode="out-in">，
+       而 Vue 无法过渡"碎片根(fragment root)"组件 ——
+       表现就是**从聊天页跳到任何页面都空白**（本次学生实测的空白根因）。 -->
+  <div class="chat-root">
+    <!-- 页面主标题（会话对象是动态值，视觉上由会话头承担） -->
+    <h1 class="sr-only">与 {{ peer?.nickname || '对方' }} 的聊天</h1>
   <StateError
     v-if="loadError && !loading"
     title="加载失败，请稍后重试"
@@ -507,6 +512,7 @@ function onEnter(event) {
         </div>
       </div>
     </el-card>
+  </div>
   </div>
 </template>
 
