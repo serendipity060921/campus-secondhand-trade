@@ -49,7 +49,18 @@ const sending = ref(false)
 const loadingMore = ref(false)
 const peer = ref(null)
 const peerOnline = ref(false)
-const messages = ref([]) // 正序：旧 -> 新
+const messages = ref([])
+
+/**
+ * 实际渲染的消息：**滤掉"发给对方的系统卡片"**。
+ *
+ * 为什么需要：会话历史是按 (from,to) 成对查的，所以买家会拿到"from=买家、to=卖家"的卡片。
+ * 那张卡片的文案是写给卖家的（"买家已拍下…"），此前只判断"是不是卡片"，
+ * 收件人不是我时会落到普通气泡分支 → 买家看到自己的会话里冒出"买家已拍下"。
+ */
+const visibleMessages = computed(() =>
+  messages.value.filter((m) => !(m.type === 3 && m.toUserId !== myId.value))
+) // 正序：旧 -> 新
 const total = ref(0)
 const loadedPages = ref(0)
 const inputContent = ref('')
@@ -401,7 +412,7 @@ function onEnter(event) {
 
         <el-empty v-else-if="messages.length === 0" description="还没有聊天记录，发一条消息打个招呼吧～" :image-size="70" />
 
-        <div v-for="(msg, index) in messages" :key="msg.id" class="message-row">
+        <div v-for="(msg, index) in visibleMessages" :key="msg.id" class="message-row">
           <div v-if="showTimeDivider(index)" class="time-divider">{{ msg.createTime }}</div>
 
           <!-- v0.21 订单系统卡片：居中灰卡，像闲鱼那样把"我已拍下/我已付款"放进会话 -->
