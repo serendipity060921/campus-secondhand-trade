@@ -17,6 +17,45 @@ import App from './App.vue'
 import router from './router'
 
 // ---------------------------------------------------------------------------
+// v0.22：**不再让页面静默空白**。
+// 组件渲染出错时，Vue 只会把该区域留白、控制台报错 —— 用户看到的就是"空白页"。
+// 这里接住三类错误，在页面顶部显示一条可关闭的提示条，并把细节存到 localStorage，
+// 用户截图就能定位（不用再靠猜）。
+// ---------------------------------------------------------------------------
+function renderErrorBanner(msg) {
+  try {
+    const old = document.getElementById('ct-error-banner')
+    if (old) old.remove()
+    const bar = document.createElement('div')
+    bar.id = 'ct-error-banner'
+    bar.style.cssText = [
+      'position:fixed', 'top:0', 'left:0', 'right:0', 'z-index:99999',
+      'display:flex', 'gap:12px', 'align-items:center', 'justify-content:center',
+      'padding:8px 14px', 'font:13px/1.5 "Microsoft YaHei",sans-serif',
+      'background:#8c3b5a', 'color:#fff', 'box-shadow:0 2px 8px rgba(0,0,0,.2)'
+    ].join(';')
+    bar.innerHTML = '<span>页面渲染出错：' +
+      String(msg).replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])).slice(0, 160) +
+      '</span><button style="padding:3px 10px;border:0;border-radius:4px;background:#fff;color:#8c3b5a;cursor:pointer">刷新</button>'
+    bar.querySelector('button').onclick = () => window.location.reload()
+    document.body.appendChild(bar)
+    try {
+      localStorage.setItem('ct-last-error', JSON.stringify({ msg: String(msg).slice(0, 500), at: new Date().toISOString(), url: location.href }))
+    } catch (e) { /* ignore */ }
+  } catch (e) { /* ignore */ }
+}
+
+window.addEventListener('error', (e) => {
+  if (e.target && e.target.tagName) return   // 资源加载错误由图片兜底处理
+  renderErrorBanner(e.message || 'unknown error')
+})
+window.addEventListener('unhandledrejection', (e) => {
+  renderErrorBanner((e.reason && (e.reason.message || e.reason)) || 'unhandled rejection')
+})
+
+
+
+// ---------------------------------------------------------------------------
 // v0.22：图片加载失败的全局兜底。
 // 之前某个商品的图片文件被清理掉后，详情页整块显示「加载失败」很吓人；
 // 这里在捕获阶段统一把失败图片换成默认图，用户看到的是占位图而不是报错。
@@ -65,6 +104,12 @@ window.addEventListener('vite:preloadError', (event) => {
  * 版本：v0.03 里程碑：前后端分离脚手架
  */
 const app = createApp(App)
+
+// 组件渲染错误也走同一条提示条（Vue 会吞掉错误并只留白）
+app.config.errorHandler = (err, instance, info) => {
+  console.error("[render error]", err, info)
+  renderErrorBanner((err && err.message) || info || "render error")
+}
 
 app.use(createPinia())
 app.use(router)
