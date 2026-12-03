@@ -1,0 +1,53 @@
+name: Docs
+
+# 说明：
+#   本工作流专门处理「纯文档 / 脚本」改动，替代原来"改个 .md 也跑全量 CI"的做法。
+#   全量 CI（构建、后端单测、端到端、部署验证）成本高且依赖数据库与浏览器，
+#   与文档改动无关；这里只跑几秒级的静态检查。
+#
+#   包含三项：
+#     1) 文档一致性  —— 数字口径（用户故事 / 用例数 / 覆盖率）不得互相矛盾
+#     2) 前端单根检查 —— 模板多根节点会让页面过渡卡死（曾导致"跳转后空白"）
+#     3) 敏感信息扫描 —— 文档里不得出现真实 token / 密码 / 内网地址
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'docs/**'
+      - '**/*.md'
+      - 'README*'
+      - 'tools/check-*.py'
+  pull_request:
+    paths:
+      - 'docs/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+jobs:
+  docs-check:
+    name: 文档与脚本检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 文档一致性检查（数字口径不得互相矛盾）
+        run: python tools/check-docs-consistency.py
+
+      - name: 前端模板单根检查（多根会导致跳转后空白）
+        run: python tools/check-frontend-roots.py
+
+      - name: 文档敏感信息扫描（token / 密码 / 内网地址）
+        run: |
+          set -e
+          echo "扫描 docs 下的可疑内容…"
+          if grep -rInE '(password|passwd|secret|token)\s*[:=]\s*["'"'"']?[A-Za-z0-9._\-]{12,}' docs --include='*.md' \
+             | grep -viE '(示例|占位|example|placeholder|xxxx|<your|\*\*\*)' ; then
+            echo "::error::文档中疑似包含真实凭据，请改为占位说明"
+            exit 1
+          fi
+          echo "未发现可疑凭据 ✓"

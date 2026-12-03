@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 # 说明：
 #   本工作流只做「不需要数据库、Redis 与浏览器」的检查，因此在 GitHub 托管机上稳定可跑：
@@ -12,6 +12,12 @@ name: CI
 on:
   push:
     branches: [master, 'ui/**']
+    # 纯文档改动不触发全量 CI（构建 / 测试 / 端到端都要跑，纯属浪费）
+    # 文档类检查由 .github/workflows/docs.yml 负责，见该文件
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'README*'
   pull_request:
   workflow_dispatch:
 
