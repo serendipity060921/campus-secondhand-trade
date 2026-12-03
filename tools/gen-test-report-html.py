@@ -15,7 +15,7 @@
   · 截图：docs/story-evidence/*.png
   · 故事清单：docs/user-stories.md
 输出：
-  docs/自动化测试报告.html（相对路径引用截图，随仓库一起走，不需要起服务）
+  docs/archive/2026-11/自动化测试报告.html（相对路径引用截图，随仓库一起走，不需要起服务）
 
 用法：
     python tools/gen-test-report-html.py
@@ -35,7 +35,7 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / 'docs' / '自动化测试报告.html'
+OUT = ROOT / 'docs' / 'docs/archive/2026-11/自动化测试报告.html'
 SHOTS = ROOT / 'docs' / 'story-evidence'
 STORIES = ROOT / 'docs' / 'user-stories.md'
 CASES = ROOT / 'docs' / '测试用例表.md'

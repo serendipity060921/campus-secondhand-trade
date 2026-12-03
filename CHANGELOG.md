@@ -19,7 +19,7 @@
   1/2 阶段可退款回在售，`0→3` 一步完成保留；**按 TDD 实现**（先写 41 条测试 → 红 24 条 → 绿 41/41）。
   前端详情页按钮由状态机推导（卖家/买家可见按钮不同），界面验证 12 条。
 - **前端组件级测试**：Vitest + @vue/test-utils + jsdom，15 条，覆盖率 98.15%，已接入 CI。
-- **带截图的自动化测试报告**：`docs/自动化测试报告.html`（5 套件 158 条用例逐条 + 55 张内嵌截图），
+- **带截图的自动化测试报告**：`docs/archive/2026-11/自动化测试报告.html`（5 套件 158 条用例逐条 + 55 张内嵌截图），
   由 `tools/gen-test-report-html.py` 生成；另加 `tools/gen-story-evidence-index.py` 把截图索引自动嵌进
   `docs/测试报告-用户故事视角.md`。
 - **截图证据**：`docs/story-evidence/` 59 张，覆盖 29 条用户故事；采集脚本 `tools/capture-story-evidence.py`。

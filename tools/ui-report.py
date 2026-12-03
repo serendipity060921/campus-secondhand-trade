@@ -6,7 +6,7 @@ tokens-lint.json / detect.json，输出 Markdown 对比表 + compare.json。
 
 用法：
   python tools/ui-report.py --labels before tokens after
-  python tools/ui-report.py --labels before after --out docs/UI优化对比.md
+  python tools/ui-report.py --labels before after --out docs/archive/2026-11/UI优化对比.md
 """
 
 # ★ Windows 控制台的默认编码是 GBK，而本脚本会输出 ✓/✗/✅ 等字符 ——
@@ -100,7 +100,7 @@ def gather(label):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--labels', nargs='+', default=['before', 'tokens', 'after'])
-    ap.add_argument('--out', default=str(PROJECT / 'docs' / 'UI优化对比.md'))
+    ap.add_argument('--out', default=str(PROJECT / 'docs' / 'docs/archive/2026-11/UI优化对比.md'))
     args = ap.parse_args()
 
     data = {lb: gather(lb) for lb in args.labels}

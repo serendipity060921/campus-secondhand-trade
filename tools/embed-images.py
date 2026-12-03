@@ -3,12 +3,12 @@
 """
 把 HTML 里的图片内嵌成 base64，产出**真正的单文件**（v0.18）
 
-为什么需要：`docs/自动化测试报告.html` 用相对路径引用 `story-evidence/*.png`。
+为什么需要：`docs/archive/2026-11/自动化测试报告.html` 用相对路径引用 `story-evidence/*.png`。
 一旦这个 HTML 被单独发给老师 / 拖到别处，57 张图全裂 —— 实测确实裂了 55 张。
 内嵌后一个文件就能独立打开，适合会议共享与邮件附件。
 
 用法：
-    python tools/embed-images.py docs/会议材料/3-自动化测试报告.html
+    python tools/embed-images.py docs/会议材料/3-docs/archive/2026-11/自动化测试报告.html
     python tools/embed-images.py a.html b.html --in-place
 """
 import argparse

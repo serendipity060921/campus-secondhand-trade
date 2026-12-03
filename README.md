@@ -31,13 +31,13 @@
 > [性能测试报告（缓存对照）](docs/性能测试报告-缓存效果对照.md) ·
 > [测试覆盖率说明](docs/测试覆盖率说明.md) ·
 > [机审效果统计](docs/机审效果统计.md) ·
-> [内容治理说明](docs/内容治理说明.md) ·
+> [内容治理说明](docs/archive/2026-11/内容治理说明.md) ·
 > [测试报告（用户故事视角）](docs/测试报告-用户故事视角.md) ·
 > [**工作日志**](docs/工作日志.md)（按日期记录每次改动与证据） ·
-> [自动化测试报告（HTML，含截图）](docs/自动化测试报告.html)
+> [自动化测试报告（HTML，含截图）](docs/archive/2026-11/自动化测试报告.html)
 
 各版本实现内容见 [docs/milestones/](./docs/milestones/) 与 [CHANGELOG.md](./CHANGELOG.md)；
-测试结论与缺陷记录见 [v0.16 测试报告](docs/test-report-v0.16.md) 与 [缺陷跟踪表](docs/defect-log.md)。
+测试结论与缺陷记录见 [v0.16 测试报告](docs/archive/2026-11/test-report-v0.16.md) 与 [缺陷跟踪表](docs/defect-log.md)。
 
 ---
 
@@ -113,7 +113,7 @@ campus-secondhand-trade/
 │   ├── 实时通信说明.md               # WebSocket 协议与可靠性设计
 │   ├── 部署说明.md                  # 部署手册（Docker / Windows 两条路径）
 │   ├── 数据库查看指南.md             # 怎么看库、常用查询
-│   ├── test-cases.md / test-report-v0.10.md
+│   ├── test-cases.md / docs/archive/2026-11/test-report-v0.10.md
 │   ├── milestones/                 # 各版本里程碑详解（由 README 拆分而来）
 │   └── test-evidence/              # 测试证据截图（按版本）
 │
@@ -384,9 +384,9 @@ mysql -h 127.0.0.1 -P 3306 -u root -p123456
 | [docs/实时通信说明.md](docs/实时通信说明.md) | WebSocket 握手鉴权、消息协议、可靠性设计、在线状态 |
 | [docs/部署说明.md](docs/部署说明.md) | 部署手册：Docker Compose 与 Windows 原生两条路径、运维手册 |
 | [docs/数据库查看指南.md](docs/数据库查看指南.md) | 怎么看库结构、常用查询语句 |
-| [docs/test-report-v0.16.md](docs/test-report-v0.16.md) | **v0.16 系统测试报告**：三套测试 90 条全通过、静态质量检查、界面指标对比、遗留问题 |
+| [docs/archive/2026-11/test-report-v0.16.md](docs/archive/2026-11/test-report-v0.16.md) | **v0.16 系统测试报告**：三套测试 90 条全通过、静态质量检查、界面指标对比、遗留问题 |
 | [docs/defect-log.md](docs/defect-log.md) | **缺陷跟踪表**：12 条缺陷的编号、严重级别、现象、根因、修复与验证，含根因分析与预防措施 |
-| [docs/test-report-v0.10.md](docs/test-report-v0.10.md) | v0.10 系统测试报告（功能与安全测试 161 条） |
+| [docs/archive/2026-11/test-report-v0.10.md](docs/archive/2026-11/test-report-v0.10.md) | v0.10 系统测试报告（功能与安全测试 161 条） |
 | [docs/test-cases.md](docs/test-cases.md) | 测试用例表（v0.10：含预期/实际/结论） |
 | [CHANGELOG.md](CHANGELOG.md) | 版本变更记录 |
 

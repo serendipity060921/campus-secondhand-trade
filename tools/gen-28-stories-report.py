@@ -16,7 +16,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 ROOT = pathlib.Path(r'D:\campus-secondhand-trade')
 REPORT = ROOT / 'docs' / '测试报告-用户故事视角.md'
 SHOTS = ROOT / 'docs' / 'story-evidence'
-OUT = ROOT / 'docs' / '功能故事28条场景与截图.html'
+OUT = ROOT / 'docs' / 'docs/archive/2026-11/功能故事28条场景与截图.html'
 
 md = REPORT.read_text(encoding='utf-8')
 # 抓第五节表格行

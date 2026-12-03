@@ -10,7 +10,7 @@
      · tests/api/test-v015-deploy.py    部署与接口验证（28 条）
      · tests/api/test-security.py       安全测试（46 条）
      · tests/e2e/e2e-browser-test.py    端到端（31 条）
-   本文件及其产出（docs/test-cases.md、docs/test-report-v0.10.md）保留为历史记录，
+   本文件及其产出（docs/test-cases.md、docs/archive/2026-11/test-report-v0.10.md）保留为历史记录，
    用于追溯 v0.10 阶段的用例设计思路。
 
 PART 1  冒烟测试：注册 → 登录 → 发布商品 → 收藏 → 私聊 → 下单 → 完成（完整闭环）

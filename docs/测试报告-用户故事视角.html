@@ -188,7 +188,7 @@ a{color:var(--accent)}
 <tr><td>US-RECO-02</td><td>详情页相似商品</td><td>E2E 1.5b</td><td>—</td></tr>
 <tr><td>US-RECO-03</td><td>举报违规商品</td><td>后台 E2E + 部署验证 D27</td><td>—</td></tr>
 </tbody></table>
-<blockquote>其中加粗的 <strong>13 条</strong>由本报告以「AI 驱动真实浏览器逐条操作 + 截图」执行；其余场景由六套自动化测试覆盖（端到端 31 条、部署验证 28 条、安全 52 条、后端单测 708 条、前端纯函数 76 条、组件 15 条），详见 <a href="test-report-v0.16.md">v0.16 测试报告</a> 与 <a href="defect-log.md">缺陷跟踪表</a>。</blockquote>
+<blockquote>其中加粗的 <strong>13 条</strong>由本报告以「AI 驱动真实浏览器逐条操作 + 截图」执行；其余场景由六套自动化测试覆盖（端到端 31 条、部署验证 28 条、安全 52 条、后端单测 708 条、前端纯函数 76 条、组件 15 条），详见 <a href="docs/archive/2026-11/test-report-v0.16.md">v0.16 测试报告</a> 与 <a href="defect-log.md">缺陷跟踪表</a>。</blockquote>
 <h2>四、本次执行中发现并修正的断言问题（方法论）</h2>
 <table><thead><tr><th>#</th><th>一开始的断言方式</th><th>为什么不可靠</th><th>正确做法</th></tr></thead><tbody>
 <tr><td>1</td><td>用 <code>innerText</code> 判断 placeholder 文案</td><td>placeholder 不属于 innerText，会把"页面正常"误判为"被拦截"</td><td>用 <code>get_by_placeholder(...).count()</code></td></tr>
