@@ -35,6 +35,9 @@ public class CacheEvictor {
     public void productChanged(Long productId) {
         cacheService.evict(productId == null ? null : keys.productDetail(productId));
         cacheService.evictByPattern(keys.productListPattern());
+        // ★ v0.22：分类列表里缓存了"各分类在售件数"，商品上架/售出/退款都会改变它。
+        //   此前只清商品缓存，导致首页分类栏件数长期停在旧值（学生实测：显示 11 件、实际 9 件）。
+        cacheService.evictByPattern(keys.categoryListPattern());
         cacheService.evictByPattern(keys.recommendPattern());
     }
 
