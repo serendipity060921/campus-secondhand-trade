@@ -27,6 +27,7 @@ export function cardDesc(msg) {
 /** 按钮文案：只有"该你动手"的阶段才给，其它返回空串 */
 export function cardActionLabel(msg) {
   if (!msg) return ''
+  if (msg.action === 'PAY') return '去支付'
   if (msg.action === 'DELIVER') return '去发货'
   if (msg.action === 'RECEIVE') return '去收货'
   return ''

@@ -46,7 +46,6 @@ onMounted(loadUserInfo)
       <template #header>
         <div class="card-header">
           <b>个人中心</b>
-          <el-tag size="small" type="warning" effect="plain">该接口需要 Token（@LoginRequired）</el-tag>
         </div>
       </template>
 
@@ -83,15 +82,6 @@ onMounted(loadUserInfo)
         <el-button plain @click="router.push('/messages')">我的消息</el-button>
         <el-button plain type="success" @click="router.push('/product/publish')">发布商品</el-button>
       </div>
-    </el-card>
-
-    <el-card shadow="never" class="mt-16">
-      <template #header><b>Token 自测说明</b></template>
-      <el-alert type="info" :closable="false" show-icon>
-        <p>1. 正常登录后本页可看到用户信息，说明 Token 校验通过；</p>
-        <p>2. 在浏览器控制台执行 <code>localStorage.removeItem('campus_trade_token')</code> 后点「刷新」，会被拦截并自动跳转登录页；</p>
-        <p>3. 在控制台执行 <code>localStorage.setItem('campus_trade_token','abc.def.ghi')</code> 后点「刷新」，后端返回 401「Token 无效」，同样跳转登录页。</p>
-      </el-alert>
     </el-card>
   </div>
 </template>

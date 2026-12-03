@@ -59,6 +59,7 @@ t('content 为空/null 时不崩', () => {
 })
 
 t('★ 按钮只在"该我动手"的阶段出现', () => {
+  assert.equal(cardActionLabel(card({ action: 'PAY' })), '去支付')
   assert.equal(cardActionLabel(card({ action: 'DELIVER' })), '去发货')
   assert.equal(cardActionLabel(card({ action: 'RECEIVE' })), '去收货')
   assert.equal(cardActionLabel(card({ action: null })), '')

@@ -24,10 +24,14 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /**
- * 订单系统卡片消息（v0.21）。
+ * 订单系统卡片消息（v0.22：按收件人视角生成文案）。
  *
- * <p>这块最容易错的是「**发给谁**」和「**要不要给按钮**」：
- * 卡片发错人 = 买家收到"等待你发货"；按钮给错阶段 = 待付款就给"去发货"，会把卖家引到一个还不能操作的状态。</p>
+ * <p>v0.22 的两条硬要求：</p>
+ * <ol>
+ *   <li><b>双方各收一张</b>：买家要知道"我该付钱/我等收货"，卖家要知道"该我发货"</li>
+ *   <li><b>文案不能第三人称自称</b>：买家收到的卡片写「我已下单」，而不是「买家已拍下」
+ *       （学生实测反馈：自己看到"买家"两个字很怪）</li>
+ * </ol>
  */
 class OrderCardServiceImplTest {
 
@@ -51,7 +55,7 @@ class OrderCardServiceImplTest {
     private Order order() {
         Order o = new Order();
         o.setId(ORDER_ID);
-        o.setOrderNo("202612020000000088");
+        o.setOrderNo("202612030000000088");
         o.setProductId(5L);
         o.setProductTitle("宿舍小台灯");
         o.setBuyerId(BUYER);
@@ -60,98 +64,95 @@ class OrderCardServiceImplTest {
         return o;
     }
 
-    /** 抓取所有插入的消息 */
     private List<Message> captured() {
         ArgumentCaptor<Message> cap = ArgumentCaptor.forClass(Message.class);
         verify(messageMapper, org.mockito.Mockito.atLeast(0)).insert(cap.capture());
         return cap.getAllValues();
     }
 
+    private Message of(List<Message> msgs, Long toId) {
+        return msgs.stream().filter(m -> toId.equals(m.getToUserId())).findFirst().orElseThrow();
+    }
+
     @Nested
-    @DisplayName("一、收件人规则（发给谁）")
-    class Receivers {
+    @DisplayName("一、双方各收一张，且文案按视角")
+    class PerRecipient {
 
         @Test
-        @DisplayName("★ 下单：只发卖家（买家刚操作完，不必再通知自己）")
-        void createdGoesToSeller() {
+        @DisplayName("★ 下单：买家收「我已下单，待付款」+ 去支付按钮")
+        void createdForBuyerUsesFirstPerson() {
             service.notify(order(), OrderCardService.Stage.CREATED, BUYER);
-            List<Message> msgs = captured();
-            assertThat(msgs).hasSize(1);
-            assertThat(msgs.get(0).getToUserId()).isEqualTo(SELLER);
-            assertThat(msgs.get(0).getContent()).contains("买家已拍下");
+            Message m = of(captured(), BUYER);
+            assertThat(m.getContent()).contains("我已下单").doesNotContain("买家已");
+            assertThat(m.getAction()).isEqualTo("PAY");
         }
 
         @Test
-        @DisplayName("★ 支付：只发卖家，且带「去发货」按钮")
-        void paidGoesToSellerWithDeliverAction() {
+        @DisplayName("★ 下单：卖家收「买家已拍下，待付款」，没有按钮")
+        void createdForSellerText() {
+            service.notify(order(), OrderCardService.Stage.CREATED, BUYER);
+            Message m = of(captured(), SELLER);
+            assertThat(m.getContent()).contains("买家已拍下");
+            assertThat(m.getAction()).isNull();
+        }
+
+        @Test
+        @DisplayName("★ 付款：卖家收「买家已付款，等待你发货」+ 去发货；买家收「我已付款，等待卖家发货」")
+        void paidPerSide() {
             service.notify(order(), OrderCardService.Stage.PAID, BUYER);
             List<Message> msgs = captured();
-            assertThat(msgs).hasSize(1);
-            assertThat(msgs.get(0).getToUserId()).isEqualTo(SELLER);
-            assertThat(msgs.get(0).getAction()).isEqualTo("DELIVER");
-            assertThat(msgs.get(0).getContent()).contains("买家已付款");
+            assertThat(of(msgs, SELLER).getContent()).contains("等待你发货");
+            assertThat(of(msgs, SELLER).getAction()).isEqualTo("DELIVER");
+            assertThat(of(msgs, BUYER).getContent()).contains("我已付款");
+            assertThat(of(msgs, BUYER).getAction()).isNull();
         }
 
         @Test
-        @DisplayName("★ 发货：只发买家，且带「去收货」按钮")
-        void deliveredGoesToBuyerWithReceiveAction() {
+        @DisplayName("★ 发货：买家收「卖家已发货」+ 去收货；卖家收「你已发货」")
+        void deliveredPerSide() {
             service.notify(order(), OrderCardService.Stage.DELIVERED, SELLER);
             List<Message> msgs = captured();
-            assertThat(msgs).hasSize(1);
-            assertThat(msgs.get(0).getToUserId()).isEqualTo(BUYER);
-            assertThat(msgs.get(0).getAction()).isEqualTo("RECEIVE");
+            assertThat(of(msgs, BUYER).getContent()).contains("卖家已发货");
+            assertThat(of(msgs, BUYER).getAction()).isEqualTo("RECEIVE");
+            assertThat(of(msgs, SELLER).getContent()).contains("你已发货");
+            assertThat(of(msgs, SELLER).getAction()).isNull();
         }
 
         @Test
-        @DisplayName("交易完成：发给另一方（触发者不收自己的通知）")
-        void finishedGoesToCounterpart() {
-            service.notify(order(), OrderCardService.Stage.FINISHED, BUYER);
-            List<Message> msgs = captured();
-            assertThat(msgs).hasSize(1);
-            assertThat(msgs.get(0).getToUserId()).isEqualTo(SELLER);
-            assertThat(msgs.get(0).getContent()).contains("交易成功");
+        @DisplayName("完成 / 退款 / 取消：双方都收到，且都没有按钮")
+        void terminalStagesBothSidesNoButton() {
+            for (OrderCardService.Stage s : List.of(OrderCardService.Stage.FINISHED,
+                    OrderCardService.Stage.REFUNDED,
+                    OrderCardService.Stage.CANCELLED)) {
+                messageMapper = mock(MessageMapper.class);
+                service = new OrderCardServiceImpl(messageMapper, productService, chatPushService);
+                service.notify(order(), s, BUYER);
+                List<Message> msgs = captured();
+                assertThat(msgs).hasSize(2);
+                assertThat(msgs).allMatch(m -> m.getAction() == null);
+            }
         }
     }
 
     @Nested
-    @DisplayName("二、卡片字段（前端靠它渲染）")
+    @DisplayName("二、卡片字段与失败兜底")
     class Fields {
 
         @Test
-        @DisplayName("★ type=3、带 orderId、正文第一行是标题")
-        void cardFields() {
+        @DisplayName("type=3、带 orderId、首行标题、推送两次（买卖双方）")
+        void cardFieldsAndPush() {
             service.notify(order(), OrderCardService.Stage.PAID, BUYER);
-            Message m = captured().get(0);
+            Message m = of(captured(), SELLER);
             assertThat(m.getType()).isEqualTo(OrderCardServiceImpl.TYPE_ORDER_CARD);
             assertThat(m.getOrderId()).isEqualTo(ORDER_ID);
             assertThat(m.getProductId()).isEqualTo(5L);
             assertThat(m.getIsRead()).isZero();
-            // 第一行是标题，第二行是说明
             assertThat(m.getContent().split("\n")).hasSizeGreaterThanOrEqualTo(2);
-            // 推送也发生了
-            verify(chatPushService, times(1)).pushMessage(any());
+            verify(chatPushService, times(2)).pushMessage(any());
         }
 
         @Test
-        @DisplayName("纯通知阶段（完成/退款/取消）不给按钮")
-        void noticeOnlyStagesHaveNoAction() {
-            for (OrderCardService.Stage s : List.of(OrderCardService.Stage.CREATED,
-                    OrderCardService.Stage.FINISHED,
-                    OrderCardService.Stage.REFUNDED,
-                    OrderCardService.Stage.CANCELLED)) {
-                assertThat(s).isNotNull();
-            }
-            service.notify(order(), OrderCardService.Stage.CANCELLED, BUYER);
-            assertThat(captured().get(0).getAction()).isNull();
-        }
-    }
-
-    @Nested
-    @DisplayName("三、失败兜底（不能拖垮交易）")
-    class Robustness {
-
-        @Test
-        @DisplayName("★ 入库异常时 notify 不抛（否则已扣款的支付会被回滚）")
+        @DisplayName("★ 入库异常时 notify 不抛（已扣款的支付不能被回滚）")
         void insertFailureIsSwallowed() {
             doThrow(new RuntimeException("数据库抖动")).when(messageMapper).insert(any(Message.class));
             assertThatCode(() -> service.notify(order(), OrderCardService.Stage.PAID, BUYER))
@@ -159,7 +160,7 @@ class OrderCardServiceImplTest {
         }
 
         @Test
-        @DisplayName("order 为 null 或没有 id 时直接返回，不做任何操作")
+        @DisplayName("order 为 null 或没有 id 时直接返回")
         void nullOrderIgnored() {
             service.notify(null, OrderCardService.Stage.PAID, BUYER);
             service.notify(new Order(), OrderCardService.Stage.PAID, BUYER);

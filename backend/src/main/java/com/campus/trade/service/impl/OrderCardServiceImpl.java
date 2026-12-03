@@ -18,15 +18,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 订单系统卡片消息实现（v0.21）。
+ * 订单系统卡片消息实现（v0.21 / v0.22）。
  *
- * <p>为什么复用 `message` 表而不是新建"订单通知表"：
- * 未读数、会话列表、WebSocket 推送、已读回执这些能力全都在消息模块里现成可用，
- * 新表意味着这些都要再实现一遍。代价只是多两列（order_id / action），
- * 而 `type=3` 足以让前端把卡片与普通私信区分开。</p>
+ * <p><b>v0.22 变化：文案按"收件人视角"生成</b>。此前一张卡片只发一方、且用第三人称写
+ * （"买家已拍下"），买家看到自己被称为"买家"很怪。现在<b>买卖双方各收一张</b>，
+ * 文案分别用第一人称/第二人称：</p>
  *
- * <p>失败处理：卡片发送失败**不能影响订单主流程**（钱已经扣了，不能因为发消息失败而回滚），
- * 所以整段用 try/catch 兜住，只记日志。</p>
+ * <pre>
+ *   阶段       发给买家                        发给卖家
+ *   下单       我已下单，待付款 [去支付]        买家已拍下，待付款
+ *   付款       我已付款，等待卖家发货           买家已付款，等待你发货 [去发货]
+ *   发货       卖家已发货，等待你确认收货 [去收货]  你已发货，等待买家确认收货
+ *   完成       交易成功，别忘了评价对方          买家已确认收货，交易成功
+ *   退款       订单已退款，款项已退回你的余额      订单已退款，款项已退回买家余额
+ *   取消       订单已取消，商品已重新上架         订单已取消，商品已重新上架
+ * </pre>
+ *
+ * <p>复用 `message` 表：`type=3` 区分系统卡片，`order_id` 用于点卡片跳订单，`action` 决定按钮。</p>
  */
 @Slf4j
 @Service
@@ -46,10 +54,16 @@ public class OrderCardServiceImpl implements OrderCardService {
             return;
         }
         try {
-            String text = textOf(stage);
-            String action = actionOf(stage);
-            for (Long to : receiversOf(stage, order, actorId)) {
-                insertAndPush(order, stage, text, action, actorId, to);
+            // 双方各发一张：文案按视角生成，避免"自己称自己为买家/卖家"
+            // from 必须记为**对方**：历史消息是按 (from,to) 这一对查的，
+            // 若 from=to=自己，这条卡片在会话里永远查不出来（v0.22 实测踩到）
+            if (order.getBuyerId() != null) {
+                Long from = order.getSellerId() != null ? order.getSellerId() : order.getBuyerId();
+                insertAndPush(order, forBuyer(stage), order.getBuyerId(), from);
+            }
+            if (order.getSellerId() != null) {
+                Long from = order.getBuyerId() != null ? order.getBuyerId() : order.getSellerId();
+                insertAndPush(order, forSeller(stage), order.getSellerId(), from);
             }
         } catch (Exception e) {
             // 卡片发不出去不影响交易，对方仍可在订单列表看到状态
@@ -57,64 +71,43 @@ public class OrderCardServiceImpl implements OrderCardService {
         }
     }
 
-    /** 卡片正文：第一行是标题，其余行是说明（前端按行拆开渲染） */
-    private String textOf(Stage stage) {
+    /** 卡片内容（标题 + 说明 + 按钮） */
+    private record Card(String title, String desc, String action) {
+    }
+
+    /** 买家视角文案（第一人称「我」） */
+    private Card forBuyer(Stage stage) {
         return switch (stage) {
-            case CREATED -> "买家已拍下，待付款\n等待买家支付后，你会收到「已付款，待发货」提醒";
-            case PAID -> "买家已付款，等待你发货\n请与买家约定时间地点，交付后点「确认发货」";
-            case DELIVERED -> "卖家已发货，等待你确认收货\n收到商品后请点「确认收货」，交易才算完成";
-            case FINISHED -> "买家已确认收货，交易成功\n双方信用分 +1，别忘了互相评价";
-            case REFUNDED -> "订单已退款\n款项已全额退回买家余额，商品已重新上架";
-            case CANCELLED -> "订单已取消\n商品已重新上架，可被其他人购买";
+            case CREATED -> new Card("我已下单，待付款", "请在 30 分钟内完成支付，超时订单将自动取消", "PAY");
+            case PAID -> new Card("我已付款，等待卖家发货", "卖家确认发货后，你会收到「已发货」提醒", null);
+            case DELIVERED -> new Card("卖家已发货，等待你确认收货", "收到商品后请点「确认收货」，交易才算完成", "RECEIVE");
+            case FINISHED -> new Card("交易成功", "别忘了评价对方，双方信用分已 +1", null);
+            case REFUNDED -> new Card("订单已退款", "款项已全额退回你的余额，商品已重新上架", null);
+            case CANCELLED -> new Card("订单已取消", "商品已重新上架，可被其他人购买", null);
         };
     }
 
-    /** 只有"需要某一方动手"的阶段才给按钮，纯通知阶段不给 */
-    private String actionOf(Stage stage) {
+    /** 卖家视角文案（第二人称「你」） */
+    private Card forSeller(Stage stage) {
         return switch (stage) {
-            case PAID -> "DELIVER";     // 卖家：去发货
-            case DELIVERED -> "RECEIVE"; // 买家：去收货
-            default -> null;
+            case CREATED -> new Card("买家已拍下，待付款", "等待买家支付后，你会收到「已付款，待发货」提醒", null);
+            case PAID -> new Card("买家已付款，等待你发货", "请与买家约定时间地点，交付后点「确认发货」", "DELIVER");
+            case DELIVERED -> new Card("你已发货，等待买家确认收货", "买家确认收货后，货款会自动结算到你的余额", null);
+            case FINISHED -> new Card("买家已确认收货，交易成功", "货款已结算到你的余额，别忘了评价对方", null);
+            case REFUNDED -> new Card("订单已退款", "款项已全额退回买家余额，商品已重新上架", null);
+            case CANCELLED -> new Card("订单已取消", "商品已重新上架，可被其他人购买", null);
         };
     }
 
-    /** 收件人：CREATED/PAID 只发给卖家；DELIVERED 只发给买家；其余双方都发 */
-    private List<Long> receiversOf(Stage stage, Order order, Long actorId) {
-        List<Long> list = new ArrayList<>();
-        switch (stage) {
-            case CREATED, PAID -> {
-                if (order.getSellerId() != null) {
-                    list.add(order.getSellerId());
-                }
-            }
-            case DELIVERED -> {
-                if (order.getBuyerId() != null) {
-                    list.add(order.getBuyerId());
-                }
-            }
-            default -> {
-                if (order.getBuyerId() != null) {
-                    list.add(order.getBuyerId());
-                }
-                if (order.getSellerId() != null) {
-                    list.add(order.getSellerId());
-                }
-            }
-        }
-        // 触发者自己不必再收一条"我做过的操作"（避免自己给自己发通知）
-        list.removeIf(id -> id.equals(actorId));
-        return list;
-    }
-
-    private void insertAndPush(Order order, Stage stage, String text, String action, Long fromId, Long toId) {
+    private void insertAndPush(Order order, Card card, Long toId, Long fromId) {
         Message msg = new Message();
         msg.setType(TYPE_ORDER_CARD);
         msg.setProductId(order.getProductId());
         msg.setOrderId(order.getId());
-        msg.setFromUserId(fromId == null ? toId : fromId);
+        msg.setFromUserId(fromId);        // 记为对方，保证会话历史能查到
         msg.setToUserId(toId);
-        msg.setContent(text);
-        msg.setAction(action);
+        msg.setContent(card.title() + "\n" + card.desc());
+        msg.setAction(card.action());
         msg.setIsRead(0);
         msg.setParentId(0L);
         msg.setDeleted(0);

@@ -12,7 +12,7 @@ import { getProductDetail } from '@/api/product'
 import { checkFavorite, operateFavorite } from '@/api/favorite'
 import { createOrder } from '@/api/order'
 import { useUserStore } from '@/store/user'
-import { conditionLabel, formatPrice, PRODUCT_STATUS, resolveDetailImages } from '@/utils/product'
+import { conditionLabel, formatPrice, PRODUCT_STATUS, resolveDetailImages, resolveImageUrl } from '@/utils/product'
 // v0.13：举报商品（重命名避免与本地处理函数同名）
 import { submitReport as submitReportApi } from '@/api/report'
 // v0.11 推荐模块：相关推荐面板

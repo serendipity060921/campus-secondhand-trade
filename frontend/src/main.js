@@ -17,6 +17,26 @@ import App from './App.vue'
 import router from './router'
 
 // ---------------------------------------------------------------------------
+// v0.22：图片加载失败的全局兜底。
+// 之前某个商品的图片文件被清理掉后，详情页整块显示「加载失败」很吓人；
+// 这里在捕获阶段统一把失败图片换成默认图，用户看到的是占位图而不是报错。
+// ---------------------------------------------------------------------------
+const DEFAULT_IMG = '/demo-images/default.png'
+window.addEventListener(
+  'error',
+  (e) => {
+    const el = e.target
+    if (el && el.tagName === 'IMG' && !el.dataset.fallbackApplied) {
+      el.dataset.fallbackApplied = '1'
+      el.src = DEFAULT_IMG
+    }
+  },
+  true
+)
+
+
+
+// ---------------------------------------------------------------------------
 // v0.21：部署新版本后，旧页面的懒加载 chunk 已经不存在（hash 变了）→ 白屏。
 // 这是"经常加载不出来、要手动刷新"最常见的原因。监听 Vite 的 preloadError，
 // 自动刷新一次（用 sessionStorage 防死循环），用户就不必自己按 F5。
