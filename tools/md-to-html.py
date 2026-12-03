@@ -9,8 +9,8 @@
   标题 / 段落 / 列表 / 有序列表 / 表格 / 代码块 / 引用 / 行内代码 / 加粗 / 链接 / 图片
 
 用法：
-    python tools/md-to-html.py docs/user-stories.md docs/会议材料/用户故事.html
-    python tools/md-to-html.py spec.md docs/会议材料/需求文档.html --title "需求规格说明书"
+    python tools/md-to-html.py docs/user-stories.md docs/archive/2026-11/会议材料/用户故事.html
+    python tools/md-to-html.py spec.md docs/archive/2026-11/会议材料/需求文档.html --title "需求规格说明书"
 """
 import argparse
 import html
