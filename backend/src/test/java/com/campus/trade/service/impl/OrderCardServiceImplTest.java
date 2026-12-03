@@ -6,6 +6,7 @@ import com.campus.trade.mapper.MessageMapper;
 import com.campus.trade.service.ChatPushService;
 import com.campus.trade.service.OrderCardService;
 import com.campus.trade.service.ProductService;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -34,6 +35,19 @@ import static org.mockito.Mockito.verify;
  * </ol>
  */
 class OrderCardServiceImplTest {
+
+    /**
+     * 纯单测里用到 LambdaUpdateWrapper（清空历史按钮）时，MyBatis-Plus 需要实体元数据，
+     * 否则会抛 "can not find lambda cache for this entity" —— 这里手动初始化。
+     */
+    @BeforeAll
+    static void initTableInfo() {
+        org.apache.ibatis.builder.MapperBuilderAssistant assistant =
+                new org.apache.ibatis.builder.MapperBuilderAssistant(
+                        new com.baomidou.mybatisplus.core.MybatisConfiguration(), "");
+        com.baomidou.mybatisplus.core.metadata.TableInfoHelper.initTableInfo(
+                assistant, com.campus.trade.entity.Message.class);
+    }
 
     private static final Long BUYER = 7L;
     private static final Long SELLER = 1L;
@@ -149,6 +163,14 @@ class OrderCardServiceImplTest {
             assertThat(m.getIsRead()).isZero();
             assertThat(m.getContent().split("\n")).hasSizeGreaterThanOrEqualTo(2);
             verify(chatPushService, times(2)).pushMessage(any());
+        }
+
+        @Test
+        @DisplayName("★ 订单推进时清掉历史卡片上的按钮（避免已完成还显示「去收货」）")
+        void clearsOldCardActions() {
+            service.notify(order(), OrderCardService.Stage.FINISHED, BUYER);
+            // 每次 notify 都会先执行一次"清空本订单历史 action"
+            verify(messageMapper, org.mockito.Mockito.atLeastOnce()).update(any(), any());
         }
 
         @Test

@@ -54,6 +54,9 @@ public class OrderCardServiceImpl implements OrderCardService {
             return;
         }
         try {
+            // ★ v0.22：先把**本订单历史卡片上的按钮清掉**。
+            // 否则「去收货」会一直留在会话里 —— 学生实测：明明已经收过货，卡片上还挂着按钮。
+            clearOldActions(order.getId());
             // 双方各发一张：文案按视角生成，避免"自己称自己为买家/卖家"
             // from 必须记为**对方**：历史消息是按 (from,to) 这一对查的，
             // 若 from=to=自己，这条卡片在会话里永远查不出来（v0.22 实测踩到）
@@ -69,6 +72,14 @@ public class OrderCardServiceImpl implements OrderCardService {
             // 卡片发不出去不影响交易，对方仍可在订单列表看到状态
             log.warn("[订单卡片失败] orderId={} stage={} 原因={}", order.getId(), stage, e.getMessage());
         }
+    }
+
+    /** 清掉该订单所有历史卡片的 action（按钮），避免"已完成还显示去收货" */
+    private void clearOldActions(Long orderId) {
+        messageMapper.update(null, new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Message>()
+                .eq(Message::getOrderId, orderId)
+                .isNotNull(Message::getAction)
+                .set(Message::getAction, null));
     }
 
     /** 卡片内容（标题 + 说明 + 按钮） */

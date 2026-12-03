@@ -141,6 +141,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <!-- v0.22：整页用单根包裹 —— FrontLayout 的 <router-view> 外层是 <transition>，
+       碎片根（多个顶层节点）会导致"离开本页时新页面渲染不出来"，表现为空白 -->
+  <div class="page-root">
   <!-- 页面主标题（后台看板） -->
   <h1 class="sr-only">数据看板</h1>
   <StateError
@@ -258,6 +261,7 @@ onBeforeUnmount(() => {
         </el-descriptions-item>
       </el-descriptions>
     </el-card>
+  </div>
   </div>
 </template>
 

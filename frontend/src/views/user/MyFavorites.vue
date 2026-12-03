@@ -79,6 +79,9 @@ onMounted(load)
 </script>
 
 <template>
+  <!-- v0.22：整页用单根包裹 —— FrontLayout 的 <router-view> 外层是 <transition>，
+       碎片根（多个顶层节点）会导致"离开本页时新页面渲染不出来"，表现为空白 -->
+  <div class="page-root">
   <StateError
     v-if="loadError && !loading"
     title="加载失败，请稍后重试"
@@ -157,6 +160,7 @@ onMounted(load)
         />
       </div>
     </el-card>
+  </div>
   </div>
 </template>
 

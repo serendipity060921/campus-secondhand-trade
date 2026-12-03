@@ -186,6 +186,9 @@ onMounted(() => {
 </script>
 
 <template>
+  <!-- v0.22：整页用单根包裹 —— FrontLayout 的 <router-view> 外层是 <transition>，
+       碎片根（多个顶层节点）会导致"离开本页时新页面渲染不出来"，表现为空白 -->
+  <div class="page-root">
   <!-- 页面主标题（订单详情） -->
   <h1 class="sr-only">订单详情</h1>
   <StateError
@@ -326,6 +329,7 @@ onMounted(() => {
       v-model="evalDialogVisible"
       :order="order"
     />
+  </div>
   </div>
 </template>
 
