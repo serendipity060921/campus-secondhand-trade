@@ -45,6 +45,28 @@ def check(ok, name, detail=''):
     print(f'  {"✓" if ok else "✗"} {name}' + (f'  {detail}' if detail else ''))
     if not ok:
         print(f'::error::[{name}] {detail or "断言失败"}')
+        dump_context(name)
+
+
+def dump_context(name):
+    """断言失败时把现场打出来 —— CI 上这就是唯一能看到的东西。
+
+    记录：当前页面 URL、页面可见文本（截断）、所有 .order-card 的文案。
+    这样即使是 Linux 缺中文字体、WebSocket 慢半拍、或演示库数据不同，
+    也能从日志直接判断是哪一类问题。
+    """
+    pg = CURRENT_PAGE.get('page')
+    if pg is None:
+        return
+    try:
+        url = pg.url
+        text = ' '.join(pg.inner_text('body').split())[:400]
+        cards = card_texts(pg)
+        print(f'  ↳ 失败现场[{name}] url={url}')
+        print(f'  ↳ 页面文本: {text}')
+        print(f'  ↳ 卡片({len(cards)}): ' + ' | '.join(c[:60] for c in cards[-4:]))
+    except Exception as e:  # 诊断本身不能再抛
+        print(f'  ↳ 失败现场采集失败: {e}')
 
 
 def snap(page, name):
@@ -140,6 +162,7 @@ def main():
         # 卖家会话先打开并保持，用于验证实时推送
         s_ctx = browser.new_context(locale='zh-CN', viewport={'width': 1440, 'height': 1000})
         sp = s_ctx.new_page(); sp.set_default_timeout(20000)
+        CURRENT_PAGE['page'] = sp
         login_ui(sp, SELLER)
         sp.goto(f'{BASE}/chat/{buyer_id}', wait_until='networkidle'); sp.wait_for_timeout(1500)
 
@@ -172,6 +195,7 @@ def main():
         # ---------- 卖家发货 → 买家实时收到「去收货」 ----------
         b_ctx = browser.new_context(locale='zh-CN', viewport={'width': 1440, 'height': 1000})
         bp = b_ctx.new_page(); bp.set_default_timeout(20000)
+        CURRENT_PAGE['page'] = bp
         login_ui(bp, BUYER)
         bp.goto(f'{BASE}/chat/{seller_id}', wait_until='networkidle'); bp.wait_for_timeout(1200)
 
