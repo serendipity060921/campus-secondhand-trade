@@ -65,6 +65,11 @@ def dump_context(name):
         print(f'  ↳ 失败现场[{name}] url={url}')
         print(f'  ↳ 页面文本: {text}')
         print(f'  ↳ 卡片({len(cards)}): ' + ' | '.join(c[:60] for c in cards[-4:]))
+        # 同时用 ::error:: 输出，这样即使拿不到完整日志，
+        # 也能从 GitHub 的 annotations（检查注解）里读到现场信息。
+        print(f'::error::DIAG url={url}')
+        print(f'::error::DIAG 页面文本: {text[:300]}')
+        print(f'::error::DIAG 卡片: ' + ' | '.join(c[:80] for c in cards[-4:]))
     except Exception as e:  # 诊断本身不能再抛
         print(f'  ↳ 失败现场采集失败: {e}')
 
