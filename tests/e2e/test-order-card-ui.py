@@ -125,6 +125,7 @@ def card_texts(page):
 
 
 def main():
+    print(f'  BASE={BASE} 买家={BUYER[0]} 卖家={SELLER[0]}')   # BASE 与账号：CI 上一眼确认连的是哪个部署形态
     buyer_token = login_api(BUYER)
     seller_token = login_api(SELLER)
     buyer_id = http('GET', '/wallet', None, buyer_token)['data']['userId']
