@@ -315,7 +315,7 @@ jobs:
       REDIS_HOST: 127.0.0.1
       REDIS_PORT: "6379"
       REDIS_PASSWORD: ""
-      JWT_SECRET: 6e4e919eda00e89386ef99783fd120ee45238e38db7799f5
+      JWT_SECRET: ${{ secrets.JWT_SECRET || 'ci-only-secret-not-for-production' }}
       CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
       AUDIT_ENABLED: "false"
       CACHE_ENABLED: "true"
@@ -452,7 +452,7 @@ jobs:
       REDIS_HOST: 127.0.0.1
       REDIS_PORT: "6379"
       REDIS_PASSWORD: ""
-      JWT_SECRET: 6e4e919eda00e89386ef99783fd120ee45238e38db7799f5
+      JWT_SECRET: ${{ secrets.JWT_SECRET || 'ci-only-secret-not-for-production' }}
       CORS_ORIGINS: http://localhost:8081,http://127.0.0.1:8081
       AUDIT_ENABLED: "false"
       CACHE_ENABLED: "true"
