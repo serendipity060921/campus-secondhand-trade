@@ -23,7 +23,12 @@ updates:
       day: monday
       time: "06:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
+    # 主版本升级不自动提 PR：spring-boot 3.x→4.x、vite 5→6 这类涉及破坏性变更，
+    # 必须人工排期回归，不能让它们刷屏、更不能让 CI 变红。
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     labels:
       - dependencies
       - backend
@@ -54,7 +59,12 @@ updates:
       day: monday
       time: "06:00"
       timezone: Asia/Shanghai
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
+    # 主版本升级不自动提 PR：spring-boot 3.x→4.x、vite 5→6 这类涉及破坏性变更，
+    # 必须人工排期回归，不能让它们刷屏、更不能让 CI 变红。
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     labels:
       - dependencies
       - frontend
@@ -76,11 +86,6 @@ updates:
           - "element-plus"
           - "axios"
           - "echarts"
-    # 开发依赖的补丁级更新可以自动合并（可选，默认关闭；如需开启请配合 CI 通过后再合并）
-    ignore:
-      # 主版本跳跃不自动提 PR：vite 5 → 6 这类大版本需要人工排期验证
-      - dependency-name: "vite"
-        update-types: ["version-update:semver-major"]
 
   # ---------------- GitHub Actions ----------------
   - package-ecosystem: github-actions
