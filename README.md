@@ -1,43 +1,111 @@
 # 校园二手交易平台（Campus Secondhand Trade）
 
-> 毕业设计项目 · **当前版本 v0.16** · 功能开发与全站 UI 改版均已完成
-> 技术栈：Spring Boot 3 + MyBatis-Plus + MySQL 8 + Redis + WebSocket + Vue 3 + Vite 5 + Element Plus + Pinia
+> 毕业设计项目 · **v0.21** · 前端 Vue 3 / 后端 Spring Boot 3 / 15 张数据表 / 64 个接口
+>
+> 一句话：把校园闲置交易的「发布 → 发现 → 沟通 → 交易 → 评价」接成一条**有据可查**的闭环。
 
-面向校园的二手交易平台，覆盖**发布 → 审核 → 检索 → 沟通 → 下单 → 交付**的完整业务闭环：
+[![CI](https://github.com/serendipity060921/campus-secondhand-trade/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/serendipity060921/campus-secondhand-trade/actions/workflows/ci.yml)
+[![Docs](https://github.com/serendipity060921/campus-secondhand-trade/actions/workflows/docs.yml/badge.svg?branch=master)](https://github.com/serendipity060921/campus-secondhand-trade/actions/workflows/docs.yml)
+![tests](https://img.shields.io/badge/automated%20tests-1058-brightgreen)
+![coverage](https://img.shields.io/badge/line%20coverage-88.80%25-brightgreen)
+
+## 这个仓库最值得看的三件事
+
+1. **交易闭环**：六状态订单机（待付款/待发货/待收货/已完成/已取消/已退款）+ 虚拟余额支付，
+   含 30 分钟超时取消、支付幂等（钱包流水唯一键）、退款回退、成交结算与逐笔对账。
+2. **质量保障**：**1058 条**自动化用例、后端行覆盖率 **88.80%**（JaCoCo 门禁 83%，棘轮只升不降）、
+   5 个 CI job、**31 条**缺陷记录并归纳成四类问题模式（见 [缺陷日志](docs/defect-log.md)）。
+3. **AI 辅助开发的实践与反思**：记录了两类真实风险（"编译通过但运行期静默失败"、
+   "框架隐性约束被忽略"）与对应机制（全局错误兜底、静态检查脚本）。
+
+---
+
+## 质量保障
+
+### 一、分层测试（合计 1058 条）
+
+| 层次 | 数量 | 工具 | 覆盖内容 |
+| --- | :-: | --- | --- |
+| 后端单元测试 | 760 | JUnit 5 + Mockito | 服务层逻辑、状态机迁移、钱包与支付边界、缓存失效、卡片生成 |
+| 前端纯函数 | 92 | Node test runner | 图片解析、订单动作判定、卡片文案与按钮映射 |
+| 前端组件 | 15 | Vitest + Vue Test Utils | 评价组件、状态组件 |
+| 接口与业务 | 61 | Python HTTP 脚本 | 订单/支付/举报/审核的正常与异常分支 |
+| 安全 | 68 | Python HTTP 脚本 | 越权、令牌失效、参数注入、限流 |
+| 部署验证 | 28 | Python HTTP 脚本 | D1–D28：Nginx 反代、健康检查、数据完整性 |
+| 端到端（真实浏览器） | 31 | Playwright | 注册到收货主链路、聊天实时性、卡片交互 |
+| 界面验证 | 61 | Playwright | 支付/评价/订单状态/卡片等界面断言 |
+| 并发与对账 | 3 | 多线程 + 对账脚本 | 并发支付不重复扣款、钱包余额 = 流水累计 |
+
+> 分层原则是「按出错代价」：逻辑算错用单元测试兜（跑得快、定位准）；契约与权限用接口与安全测试；
+> 钱算错最贵，单独做并发与对账；"用户点下去到底发生了什么"，只能靠真实浏览器。
+
+### 二、覆盖率与门禁
+
+| 项 | 值 |
+| --- | --- |
+| 后端行覆盖率 | **88.80%**（JaCoCo） |
+| 覆盖率门禁 | **83%**，棘轮上调（`pom.xml` 中 `0.83`，覆盖率只许升不许降） |
+| 设计令牌纪律 | 组件层裸色值 **0**（只许保持） |
+| 后端代码卫生 | 棘轮门禁，发现数只许下降 |
+
+### 三、CI 流水线（GitHub Actions）
+
+| Job | 做什么 | 是否阻断 |
+| --- | --- | :-: |
+| `design-guard` | 设计令牌、状态完备性、键盘可达性、写接口限流覆盖 | ✅ |
+| `frontend` | 构建、纯函数单测、Vitest 组件测试、覆盖率、依赖漏洞审计（critical） | ✅ |
+| `backend` | 单元测试 + 打包 + JaCoCo 覆盖率棘轮 | ✅ |
+| `security` | service 容器起 MySQL/Redis，跑安全套件 52 条 | ✅ |
+| `deploy` | 起后端 + Nginx，跑 D1–D28、Playwright 各 UI 套件、资金安全、并发与对账 | ✅ |
+
+此外 `docs.yml` 只处理文档改动（一致性检查、模板单根检查、敏感信息扫描），
+纯 `.md` 提交不再触发全量流水线。
+
+### 四、本地如何复现
+
+```bash
+# 1. 后端单元测试 + 覆盖率（门禁不达标会失败）
+cd backend && ./mvnw test jacoco:report
+
+# 2. 前端纯函数与组件测试
+cd frontend && pnpm test:unit && pnpm test:component
+
+# 3. 端到端 / 界面 / 安全（需先按"启动步骤"起服务）
+python tests/e2e/e2e-browser-test.py          # 31 条主闭环
+python tests/e2e/test-payment-ui.py           # 19 条支付界面
+python tests/e2e/test-order-card-ui.py        # 11 条卡片与结算
+python tests/security/test-payment-security.py # 16 条资金安全
+python tests/concurrency/test-payment-concurrency.py
+
+# 4. 钱包对账（余额 == 流水累计）
+python tools/reconcile-wallet.py
+```
+
+### 五、缺陷闭环
+
+| 指标 | 数值 |
+| --- | --- |
+| 缺陷记录 | **31 条**（现象 / 根因 / 修复 / 验证四段式） |
+| 归纳的问题模式 | **4 类**：运行期静默失败、框架隐性约束、缓存失效与依赖不一致、状态与可操作性脱节 |
+| 对应的机制 | 全局错误兜底、模板单根静态检查、缓存失效单测、按视角生成文案 + 推进时清空旧动作 |
+
+> 详细案例：见 [缺陷日志](docs/defect-log.md) 与论文第 5.5 节；
+> 需求到用例的映射见 [用户故事验证总表](docs/用户故事验证总表.md)（28 条故事 / 92 条验收标准，全覆盖）。
+
+### 功能一览
 
 | 模块 | 内容 |
 | --- | --- |
-| 商品 | 发布（多图上传）、管理员审核状态机、上下架权限、分类树筛选、关键词搜索、分页 |
-| 交易 | 收藏、下单、订单状态流转、买卖双方订单列表与权限校验 |
-| 沟通 | 站内实时私信（WebSocket 服务端推送、握手 JWT 鉴权、Redis 在线状态、已读回执） |
-| 推荐 | 三路召回 + 融合排序的个性化推荐，含行为埋点与离线对比实验 |
-| 后台 | 数据看板（ECharts）、商品审核、用户管理、举报处理、管理员操作审计日志 |
-| 基础设施 | Redis 缓存与接口限流（防穿透/雪崩/击穿）、JWT 鉴权、Nginx 反向代理、Docker Compose |
+| 商品 | 发布（多图上传）、机审三级规则（违禁词/引流/价格）、上下架、分类树筛选、搜索、分页 |
+| 交易 | 收藏、下单、六状态订单机、虚拟余额支付、超时取消、退款、成交结算、评价与信用分 |
+| 沟通 | WebSocket 私信（握手 JWT 鉴权、Redis 在线状态、已读回执）+ 订单系统卡片（按收件人视角） |
+| 推荐 | 候选生成 + 加权排序（分类匹配、新鲜度、热度、信用分），含行为埋点 |
+| 后台 | 数据看板（ECharts）、商品审核、用户管理、举报处理、机审日志、操作审计 |
+| 基础设施 | Redis 缓存与限流、JWT 鉴权、Nginx 反向代理、Docker Compose |
 
-**质量保障**（全部纳入 CI）：
-
-| 检查 | 结果 |
-| --- | --- |
-| 端到端测试（Playwright，主业务闭环） | **31 条全通过** |
-| 部署验证（接口级） | **28 条全通过**（含数据完整性断言 D20/D28） |
-| 单元测试（后端 Java） | **15 条全通过**（内容机审，TDD 产出） |
-| 单元测试（前端纯函数） | **76 条全通过**（索书号规则 31 + 发布校验规则 45） |
-| 测试覆盖率（JaCoCo） | 整体指令覆盖率 3.38%；**内容机审模块 92.20%**（棘轮：只许上升） |
-| 性能压测（缓存对照） | 整体 QPS **1.92×**；数据库压力 **↓99.93%**（7006 → 5.1） |
-| 静态检查门禁 | 设计令牌 0 错误、状态完备性 20/20、**后端代码卫生棘轮全绿** |
-| 运维监控（Actuator） | 仅暴露 health/metrics，且只绑 127.0.0.1:8090（env/beans/heapdump 全部 404） |
-
-> 质量工程的量化证据：
-> [性能测试报告（缓存对照）](docs/性能测试报告-缓存效果对照.md) ·
-> [测试覆盖率说明](docs/测试覆盖率说明.md) ·
-> [机审效果统计](docs/机审效果统计.md) ·
-> [内容治理说明](docs/archive/2026-11/内容治理说明.md) ·
-> [测试报告（用户故事视角）](docs/测试报告-用户故事视角.md) ·
-> [**工作日志**](docs/工作日志.md)（按日期记录每次改动与证据） ·
-> [自动化测试报告（HTML，含截图）](docs/archive/2026-11/自动化测试报告.html)
-
-各版本实现内容见 [docs/milestones/](./docs/milestones/) 与 [CHANGELOG.md](./CHANGELOG.md)；
-测试结论与缺陷记录见 [v0.16 测试报告](docs/archive/2026-11/test-report-v0.16.md) 与 [缺陷跟踪表](docs/defect-log.md)。
+更多证据：[测试覆盖率说明](docs/测试覆盖率说明.md) · [测试用例表](docs/测试用例表.md) ·
+[性能测试报告](docs/性能测试报告-缓存效果对照.md) · [工作日志](docs/工作日志.md) ·
+[需求文档（28 条用户故事）](docs/user-stories.md)
 
 ---
 
@@ -125,12 +193,12 @@ campus-secondhand-trade/
 ### 第 0 步：初始化数据库（只需执行一次）
 
 ```bash
-# 在项目根目录执行，会创建 campus_trade 库、7 张表和初始化数据
+# 在项目根目录执行，会创建 campus_trade 库、15 张表和初始化数据
 mysql -u root -p < db/schema/01-schema.sql
 
 # 验证
 mysql -u root -p -e "USE campus_trade; SHOW TABLES; SELECT COUNT(*) FROM category;"
-# 预期：7 张表；分类 32 条
+# 预期：15 张表
 ```
 
 ### 第 1 步：启动后端
