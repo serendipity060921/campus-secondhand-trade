@@ -243,5 +243,37 @@ def main():
     return 0 if ok == total else 1
 
 
+def _run_with_diagnostics():
+    """入口包装：任何未捕获异常都先打出现场，再按失败退出。
+
+    CI 上这条套件红了但日志只有 step 名，说明失败发生在断言之前的准备阶段
+    （登录 / 充值 / 找商品 / 下单）。这里把异常连同接口返回与页面状态一起打出来，
+    并且用 ::error:: 输出，便于从 GitHub 注解里直接读到。
+    """
+    import traceback
+
+    try:
+        return main()
+    except SystemExit as e:                      # 准备阶段的 SystemExit（我们自己抛的）
+        msg = str(e.code if e.code is not None else e)
+        print(f'::error::DIAG-EXC 准备阶段退出: {msg}')
+        print(f'::error::DIAG-EXC BASE={BASE} BUYER={BUYER[0]} SELLER={SELLER[0]}')
+        raise
+    except Exception:
+        tb = traceback.format_exc()
+        print('::error::DIAG-EXC 未捕获异常：')
+        for line in tb.strip().split('\n')[-12:]:
+            print(f'::error::DIAG-EXC {line}')
+        try:
+            pg = CURRENT_PAGE.get('page')
+            if pg is not None:
+                print(f'::error::DIAG-EXC url={pg.url}')
+                print('::error::DIAG-EXC 页面文本: ' + ' '.join(pg.inner_text("body").split())[:300])
+                print('::error::DIAG-EXC 卡片: ' + ' | '.join(c[:70] for c in card_texts(pg)[-3:]))
+        except Exception:
+            pass
+        raise
+
+
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(_run_with_diagnostics())
