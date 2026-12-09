@@ -13,7 +13,8 @@
 前置：后端 + 前端 + 数据库可用；演示账号有余额（不足会自动模拟充值）。
 用法：
     python tests/e2e/test-order-card-ui.py
-    E2E_BASE=http://127.0.0.1:8092 python tests/e2e/test-order-card-ui.py
+    E2E_BASE=http://127.0.0.1:8092 python tests/e2e/test-order-card-ui.py   # 本地测试库
+    python tests/e2e/test-order-card-ui.py                    # 默认 8081（Nginx 部署形态）
 退出码：0 全通过；1 有失败。
 """
 import json
@@ -31,7 +32,9 @@ if hasattr(sys.stdout, 'reconfigure'):
 
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get('E2E_BASE', 'http://127.0.0.1:8092').rstrip('/')
+# 默认走 Nginx 部署形态（8081），与 CI 一致；本地测试库用 E2E_BASE=http://127.0.0.1:8092 覆盖。
+# 之前这里默认写死 8092，导致 CI 上连接被拒绝 —— 不是环境差异，是默认值写错了。
+BASE = os.environ.get('E2E_BASE', 'http://127.0.0.1:8081').rstrip('/')
 API = BASE + '/api'
 BUYER = ('stu_demo', '123456')
 SELLER = ('admin', '123456')
@@ -259,9 +262,10 @@ def _run_with_diagnostics():
         print(f'::error::DIAG-EXC 准备阶段退出: {msg}')
         print(f'::error::DIAG-EXC BASE={BASE} BUYER={BUYER[0]} SELLER={SELLER[0]}')
         raise
-    except Exception:
+    except Exception as e:
         tb = traceback.format_exc()
-        print('::error::DIAG-EXC 未捕获异常：')
+        print(f'::error::DIAG-EXC {type(e).__name__}: {e}')
+        print(f'::error::DIAG-EXC BASE={BASE}')
         for line in tb.strip().split('\n')[-12:]:
             print(f'::error::DIAG-EXC {line}')
         try:
