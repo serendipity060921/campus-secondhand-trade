@@ -70,7 +70,7 @@ public class OrderCardServiceImpl implements OrderCardService {
             }
         } catch (Exception e) {
             // 卡片发不出去不影响交易，对方仍可在订单列表看到状态
-            log.warn("[订单卡片失败] orderId={} stage={} 原因={}", order.getId(), stage, e.getMessage());
+            log.error("[订单卡片失败] orderId={} stage={} 原因={}", order.getId(), stage, e.getMessage());
         }
     }
 

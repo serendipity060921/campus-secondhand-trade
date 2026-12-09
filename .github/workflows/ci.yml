@@ -362,6 +362,8 @@ jobs:
         run: |
           mysql -h 127.0.0.1 -uroot -p123456 < db/schema/01-schema.sql
           mysql -h 127.0.0.1 -uroot -p123456 campus_trade < db/schema/04-moderation.sql
+          # v0.22：订单系统卡片需要 message.order_id / message.action（01 快照里没有）
+          mysql -h 127.0.0.1 -uroot -p123456 campus_trade < db/schema/07-order-card.sql
           python3 tools/seed-demo-data.py --reset --db campus_trade
           mysql -h 127.0.0.1 -uroot -p123456 -N -B -e "
             SELECT 'user',COUNT(*) FROM campus_trade.user
@@ -568,6 +570,8 @@ jobs:
         run: |
           mysql -h 127.0.0.1 -uroot -p123456 < db/schema/01-schema.sql
           mysql -h 127.0.0.1 -uroot -p123456 campus_trade < db/schema/04-moderation.sql
+          # v0.22：订单系统卡片需要 message.order_id / message.action（01 快照里没有）
+          mysql -h 127.0.0.1 -uroot -p123456 campus_trade < db/schema/07-order-card.sql
           python3 tools/seed-demo-data.py --reset --db campus_trade
 
       - name: 启动后端并等待健康检查（直连 8080）
