@@ -41,6 +41,7 @@ SELLER = ('admin', '123456')
 SHOT_DIR = pathlib.Path(__file__).resolve().parents[2] / 'docs' / 'story-evidence'
 
 RESULTS = []
+CURRENT_PAGE = {}   # 记录当前正在操作的 page，断言失败时用于采集现场
 
 
 def check(ok, name, detail=''):
