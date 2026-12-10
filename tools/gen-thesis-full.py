@@ -818,21 +818,26 @@ page_break()
 # ════════════════════ 参考文献 ════════════════════
 h(1, "参考文献")
 refs = [
-    "[1] 教育部. 2024 届全国普通高校毕业生规模预计达 1179 万人[EB/OL]. http://www.moe.gov.cn/.",
-    "[2] Spring Team. Spring Boot Reference Documentation[EB/OL]. https://docs.spring.io/spring-boot/.",
-    "[3] Vue.js Team. Vue.js Documentation (v3)[EB/OL]. https://vuejs.org/guide/.",
-    "[4] 苞米豆. MyBatis-Plus 官方文档[EB/OL]. https://baomidou.com/.",
-    "[5] OWASP Foundation. OWASP Top 10: 2021[EB/OL]. https://owasp.org/Top10/.",
+    "[1] 教育部. 2024 届全国普通高校毕业生规模预计达 1179 万人[EB/OL]. "
+    "(2023-12-05)[2026-12-10]. http://www.moe.gov.cn/.",
+    "[2] Spring Team. Spring Boot Reference Documentation[EB/OL]. "
+    "[2026-12-10]. https://docs.spring.io/spring-boot/.",
+    "[3] Vue.js Team. Vue.js Documentation (v3)[EB/OL]. "
+    "[2026-12-10]. https://vuejs.org/guide/.",
+    "[4] 苞米豆. MyBatis-Plus 官方文档[EB/OL]. "
+    "[2026-12-10]. https://baomidou.com/.",
+    "[5] OWASP Foundation. OWASP Top 10: 2021[EB/OL]. "
+    "[2026-12-10]. https://owasp.org/Top10/.",
     "[6] Gamma E, Helm R, Johnson R, et al. Design Patterns: Elements of Reusable "
     "Object-Oriented Software[M]. Boston: Addison-Wesley, 1994: 1-395.",
     "[7] Fowler M. Patterns of Enterprise Application Architecture[M]. Boston: "
     "Addison-Wesley, 2002: 1-533.",
     "[8] luoye6. vue3_trade_backend: 校园二手商品管理系统[EB/OL]. "
-    "https://github.com/luoye6/vue3_trade_backend.",
+    "[2026-12-10]. https://github.com/luoye6/vue3_trade_backend.",
     "[9] giteecode. stuSecond-public: 校园二手交易与交流论坛系统[EB/OL]. "
-    "https://github.com/giteecode/stuSecond-public.",
+    "[2026-12-10]. https://github.com/giteecode/stuSecond-public.",
     "[10] vancece. secondHandMiniprogram: 校园二手交易微信小程序[EB/OL]. "
-    "https://github.com/vancece/secondHandMiniprogram.",
+    "[2026-12-10]. https://github.com/vancece/secondHandMiniprogram.",
 ]
 for r in refs:
     body(r, indent=False, size=10.5)     # 参考文献内容：五号宋体，左对齐
