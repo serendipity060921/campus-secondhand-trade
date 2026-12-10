@@ -124,8 +124,8 @@ for label, text in [
     ("编程语言", "Java（主力）、Python（测试脚本）、JavaScript / Vue 3"),
     ("后端与中间件", "Spring Boot 3、MyBatis-Plus、JWT、WebSocket；MySQL（索引/事务/分页）、"
                      "Redis（缓存/限流/ZSet）"),
-    ("测试与质量", "JUnit 5 + Mockito、Playwright（端到端/界面）、接口与安全测试脚本、"
-                   "JaCoCo 覆盖率门禁、缺陷分级与回归"),
+    ("测试与质量", "pytest + fixture / parametrize、JUnit 5 + Mockito、Playwright、"
+                   "locust 压测、JaCoCo 覆盖率门禁、缺陷分级与回归"),
     ("工程化", "Git、GitHub Actions（多 job 流水线 / 路径过滤 / 注解诊断）、Nginx、Linux"),
 ]:
     bullet(label, text)
@@ -146,6 +146,13 @@ for label, text in [
     ("质量体系", "搭 1058 条分层自动化用例：后端 JUnit 760、前端纯函数 92、组件 15、接口 61、"
                  "安全 68、部署验证 28、Playwright 端到端 31、界面 61、并发对账 3；"
                  "后端行覆盖率 88.80%，JaCoCo 门禁 83% 且棘轮只升不降。"),
+
+    ("测试框架", "把接口与安全的主要分支用 pytest 重写（34 条）：conftest fixture 统一管理登录态/余额/商品池，"
+                 "边界值用 parametrize 成表，产出 pytest-html 报告并接入 CI；"
+                 "同时抽象内部测试库 tools/qa（ApiClient、数据夹具、钱包对账、结果报告），被 4 个套件复用。"),
+
+    ("性能基线", "locust 压测 50 并发 / 60 秒：4 407 次请求、0 失败、汇总 74 QPS；商品列表 43.5 QPS（P95 12ms）。"
+                 "定位两处瓶颈：登录 301ms（bcrypt 校验）、详情接口 P99 260ms（多表查询，待慢查询日志确认）。"),
     ("CI 建设", "GitHub Actions 5 个 job（设计令牌 / 前端构建+覆盖率 / 后端单测+覆盖率棘轮 / 安全套件 / "
                 "Nginx 部署验证），并给文档类改动拆独立轻量工作流；为主流程中不稳定的用例补「失败现场采集」"
                 "（页面文本 + 卡片数量 + 目标地址）并用 ::error:: 输出为注解，使其可在无日志权限下定位。"),

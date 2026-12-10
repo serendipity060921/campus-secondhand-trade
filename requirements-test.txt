@@ -1,0 +1,6 @@
+﻿# 测试与压测依赖（与 CI 中安装的一致）
+# 用法：pip install -r requirements-test.txt
+pytest>=8,<9
+requests>=2,<3
+pytest-html>=4,<5
+locust>=2,<3
