@@ -19,6 +19,18 @@ from docx.oxml import OxmlElement  # noqa: E402
 from docx.oxml.ns import qn  # noqa: E402
 from docx.shared import Cm, Pt, RGBColor  # noqa: E402
 
+import argparse  # noqa: E402
+
+_ap = argparse.ArgumentParser(description="生成一页纸简历")
+_ap.add_argument("--phone", default="【填写手机号】", help="手机号（不入仓库，仅写入生成的文档）")
+_ap.add_argument("--email", default="【填写邮箱】", help="邮箱（不入仓库）")
+_ap.add_argument("--github", default="github.com/serendipity060921", help="GitHub 主页")
+_args = _ap.parse_args()
+
+PHONE = _args.phone
+EMAIL = _args.email
+GITHUB = _args.github
+
 OUT = Path(r"D:\毕业设计交付\5-求职\简历-黎钟-测试开发-20261210.docx")
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
@@ -98,7 +110,7 @@ _font(p.add_run("求职意向：测试开发 / 自动化测试（可兼投 Java 
       10, color=MUTED)
 
 p = para(align=WD_ALIGN_PARAGRAPH.CENTER, space_after=2)
-_font(p.add_run("手机：【填写手机号】　|　邮箱：【填写邮箱】　|　GitHub：github.com/serendipity060921"),
+_font(p.add_run(f"手机：{PHONE}　|　邮箱：{EMAIL}　|　GitHub：{GITHUB}"),
       9, color=MUTED)
 
 # ══════════ 教育与技能 ══════════
