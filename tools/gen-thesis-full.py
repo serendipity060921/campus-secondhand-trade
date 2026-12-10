@@ -643,7 +643,7 @@ pay(orderId, requestId):
     开启事务
       order = lockAndLoad(orderId)                  // 悲观锁或乐观版本号
       if order.buyerId != current -> 6004
-      if order.status != 0        -> 6005 / 6007
+      if order.status != 0        -> 6005        # 非待付款一律拒绝；重复支付实测也返回 6005（BUG-44）
       walletService.pay(buyer, order.amount, key="2:" + order.orderNo)  // 幂等键
       order.status = 1; order.payTime = now()
       insert payment(...)
