@@ -718,3 +718,50 @@ jobs:
         continue-on-error: true
         run: python3 tools/reconcile-wallet.py
 
+
+      # ===== v0.23：pytest 版接口/安全套件（框架化组织，产出 HTML 报告）=====
+      # 为什么要在这一步"重启后端"：上面那些自研脚本里有"限流必须真实生效"的用例，
+      # 所以服务是以 prod（rate-limit-skip-local=false）跑的；而 pytest 套件要验证业务语义，
+      # 不该被 300 秒 10 次的发布/下单限流打断。这里重启一次，只对本机来源跳过限流。
+      - name: 重启后端（跳过本机限流，供 pytest 套件使用）
+        run: |
+          pkill -f 'campus-trade-backend' || true
+          sleep 3
+          nohup java -jar backend/target/*.jar \
+            --spring.profiles.active=prod \
+            --server.port=8080 --management.server.port=8090 \
+            --campus.cache.rate-limit-skip-local=true \
+            > /tmp/backend-pytest.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/api/health >/dev/null 2>&1; then echo "backend(pytest) 就绪"; break; fi
+            sleep 3
+          done
+
+      - name: 安装 pytest 依赖
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check \
+            pytest requests pytest-html
+
+      - name: 接口与安全套件（pytest）
+        env:
+          API_BASE: http://127.0.0.1:8080
+          QA_DB: campus_trade
+          QA_DB_PASSWORD: "123456"
+        run: |
+          python3 -m pytest tests/pytest -q \
+            --html=reports/pytest-report.html --self-contained-html \
+            --junitxml=reports/pytest-junit.xml
+
+      - name: 失败时输出 pytest 摘要（注解）
+        if: failure()
+        run: |
+          if [ -f reports/pytest-junit.xml ]; then
+            grep -oE 'testcase[^>]*name="[^"]+"[^>]*>' reports/pytest-junit.xml | head -20
+          fi
+
+      - name: 上传 pytest 报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-report
+          path: reports/
