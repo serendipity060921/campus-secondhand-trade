@@ -20,6 +20,52 @@
 
 ---
 
+## 界面预览
+
+| 首页目录 | 商品详情 |
+| --- | --- |
+| ![首页目录](docs/screenshots/01-首页目录.png) | ![商品详情](docs/screenshots/02-商品详情.png) |
+
+| 聊天与已读回执 | 后台数据看板 |
+| --- | --- |
+| ![聊天](docs/screenshots/03-聊天与已读回执.png) | ![看板](docs/screenshots/04-后台看板.png) |
+
+> 机审拦截示例见 [docs/screenshots/05-机审拦截.png](docs/screenshots/05-机审拦截.png)。
+> 全部截图来自端到端测试归档（`docs/story-evidence/`），与论文附录证据一致。
+
+---
+
+## 快速开始
+
+### 方式一：本机运行（Windows 演示环境，已在答辩/演示中验证）
+
+```powershell
+# 1) 数据库（15 张表 + 演示数据）
+mysql -h 127.0.0.1 -uroot -p < db/schema/01-schema.sql
+mysql -h 127.0.0.1 -uroot -p campus_trade < db/schema/04-moderation.sql
+mysql -h 127.0.0.1 -uroot -p campus_trade < db/schema/07-order-card.sql
+python tools/seed-demo-data.py --reset --db campus_trade
+
+# 2) 后端与前端
+cd backend  && ./mvnw spring-boot:run
+cd frontend && pnpm install && pnpm dev
+```
+
+### 方式二：Docker Compose（可选）
+
+```bash
+cd deploy/docker
+cp .env.example .env        # 按需修改密码/密钥
+docker compose up -d --build
+# 前端 http://localhost、后端 http://localhost:8080/api/health
+```
+
+> Compose 编排 MySQL 8.4、Redis 7、后端、前端与 Nginx（见 `deploy/docker/docker-compose.yml`）。
+> 说明：本机未装 Docker，这条路径**未经完整验证**，仅作为部署形态的参考；
+> 答辩与演示走的是「方式一 + `deploy/windows` 下的 Nginx 反向代理」。
+
+---
+
 ## 质量保障
 
 ### 一、分层测试（合计 1058 条）

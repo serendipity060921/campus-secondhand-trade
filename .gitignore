@@ -71,3 +71,4 @@ docs/*.pptx
 !docs/支付环节设计方案.docx
 # 压测原始产物（体积大、可重跑）
 tools/perf/out/
+docs/_thesis_data.json
