@@ -23,33 +23,62 @@ OUT.parent.mkdir(parents=True, exist_ok=True)
 doc = Document()
 sec = doc.sections[0]
 sec.page_height, sec.page_width = Cm(29.7), Cm(21.0)
+# 学院规范：上/下 2.5cm、左/右 2.0cm、装订线 0.5cm（左）
 sec.top_margin = sec.bottom_margin = Cm(2.5)
-sec.left_margin, sec.right_margin = Cm(2.8), Cm(2.6)
+sec.left_margin, sec.right_margin = Cm(2.0), Cm(2.0)
+sec.gutter = Cm(0.5)
+sec.header_distance, sec.footer_distance = Cm(1.5), Cm(1.5)
 
 normal = doc.styles["Normal"]
-normal.font.name = "宋体"
-normal.font.size = Pt(12)
+normal.font.name = "Times New Roman"          # 西文与数字
+normal.font.size = Pt(12)                     # 小四
 normal.element.rPr.rFonts.set(qn("w:eastAsia"), "宋体")
-normal.paragraph_format.line_spacing = 1.5
+normal.element.rPr.rFonts.set(qn("w:ascii"), "Times New Roman")
+normal.element.rPr.rFonts.set(qn("w:hAnsi"), "Times New Roman")
+normal.paragraph_format.line_spacing = 1.25   # 多倍行距 1.25
 normal.paragraph_format.space_after = Pt(0)
 
 WORDS = [0]
 
 
-def _font(run, name="宋体", size=12, bold=False):
-    run.font.name = name
+def _font(run, name="宋体", size=12, bold=False, latin="Times New Roman"):
+    """中文用 name（宋体/黑体），西文与数字统一 Times New Roman"""
+    run.font.name = latin
     run.font.size = Pt(size)
     run.bold = bold
     run.element.rPr.rFonts.set(qn("w:eastAsia"), name)
+    run.element.rPr.rFonts.set(qn("w:ascii"), latin)
+    run.element.rPr.rFonts.set(qn("w:hAnsi"), latin)
 
 
-def h(level, text):
+def h(level, text, new_page=None):
+    """正文标题：一级三号黑体、二级小三黑体、三级四号黑体（均黑体、不倾斜）"""
     p = doc.add_paragraph(style={1: "Heading 1", 2: "Heading 2", 3: "Heading 3"}[level])
-    p.paragraph_format.space_before = Pt(12 if level == 1 else 8)
-    p.paragraph_format.space_after = Pt(6)
-    p.paragraph_format.line_spacing = 1.5
+    pf = p.paragraph_format
+    pf.line_spacing = 1.25
+    pf.space_before = Pt(18 if level == 1 else (12 if level == 2 else 6))
+    pf.space_after = Pt(12 if level == 1 else 6)
+    pf.keep_with_next = True
     run = p.add_run(text)
-    _font(run, "黑体", {1: 16, 2: 14, 3: 12.5}[level], bold=True)
+    _font(run, "黑体", {1: 16, 2: 15, 3: 14}[level], bold=True)
+    run.font.color.rgb = RGBColor(0, 0, 0)
+    return p
+
+
+def front_title(text):
+    """前置部分题头（摘要/Abstract/目录）：三号黑体居中，但不进目录。
+
+    做法：不用 Heading 样式 —— Word 的目录域只收 Heading 1-3，
+    这样"摘要/Abstract/目录"就不会出现在目录里（符合规范要求）。
+    """
+    p = doc.add_paragraph()
+    pf = p.paragraph_format
+    pf.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pf.line_spacing = 1.25
+    pf.space_before = Pt(6)
+    pf.space_after = Pt(18)
+    run = p.add_run(text)
+    _font(run, "黑体", 16, bold=True)
     run.font.color.rgb = RGBColor(0, 0, 0)
     return p
 
@@ -57,9 +86,9 @@ def h(level, text):
 def body(text, indent=True, size=12):
     text = text.replace("**", "")          # docx 不识别 Markdown 加粗，去掉星号
     p = doc.add_paragraph()
-    p.paragraph_format.line_spacing = 1.5
+    p.paragraph_format.line_spacing = 1.25
     if indent:
-        p.paragraph_format.first_line_indent = Pt(size * 2)
+        p.paragraph_format.first_line_indent = Pt(size * 2)   # 首行缩进 2 字符
     _font(p.add_run(text), "宋体", size)
     WORDS[0] += len(text)
     return p
@@ -68,7 +97,7 @@ def body(text, indent=True, size=12):
 def code_block(text):
     for line in text.strip("\n").split("\n"):
         p = doc.add_paragraph()
-        p.paragraph_format.line_spacing = 1.15
+        p.paragraph_format.line_spacing = 1.0
         p.paragraph_format.left_indent = Cm(1.0)
         _font(p.add_run(line), "Consolas", 9.5)
 
@@ -78,7 +107,41 @@ def bullets(items):
         body(it)
 
 
-def table(headers, rows, widths=None, size=9, header_size=9):
+# 表题按出现顺序自动取用（规范：表序表题小五宋体、置于表格上方，逐章编号）
+TABLE_CAPTIONS = [
+    "表 1-1　工作量统计",
+    "表 2-1　技术选型",
+    "表 2-2　功能需求（核心摘录）",
+    "表 2-3　非功能需求",
+    "表 2-4　与同类开源实现的差异",
+    "表 3-1　数据库表清单",
+    "表 3-2　订单状态迁移",
+    "表 3-3　缓存键设计",
+    "表 3-4　消息与订单卡片字段",
+    "表 4-1　AI 辅助开发的环节分工",
+    "表 5-1　分层测试构成",
+    "表 5-2　关键用例设计",
+    "表 5-3　分层执行结果",
+    "表 5-4　四类问题模式与对应机制",
+    "表 A-1　后端接口清单",
+    "表 B-1　业务错误码",
+    "表 C-1　用户故事与验收标准清单",
+    "表 D-1　缺陷记录清单",
+]
+_TABLE_SEQ = [0]
+
+
+def table(headers, rows, widths=None, size=9, header_size=9, caption=None):
+    """三线表 + 表题（小五宋体，居中，置于表格上方）"""
+    if caption is None and _TABLE_SEQ[0] < len(TABLE_CAPTIONS):
+        caption = TABLE_CAPTIONS[_TABLE_SEQ[0]]
+        _TABLE_SEQ[0] += 1
+    if caption:
+        cap = doc.add_paragraph()
+        cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cap.paragraph_format.line_spacing = 1.25
+        cap.paragraph_format.space_before = Pt(6)
+        _font(cap.add_run(caption), "宋体", 9)      # 表序表题：小五号宋体
     t = doc.add_table(rows=1, cols=len(headers))
     t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -109,35 +172,69 @@ def figure(name, caption, width=15.5):
     p.add_run().add_picture(str(path), width=Cm(width))
     cap = doc.add_paragraph()
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    _font(cap.add_run(caption), "宋体", 10.5)
+    cap.paragraph_format.line_spacing = 1.25
+    cap.paragraph_format.space_after = Pt(6)
+    _font(cap.add_run(caption), "宋体", 9)          # 图序图题：小五号宋体
 
 
 def page_break():
     doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
 
-# ════════════════════ 封面 ════════════════════
-for _ in range(2):
-    doc.add_paragraph()
-for text, size in (("电子科技大学中山学院", 18), ("本科毕业设计（论文）", 26), ("", 12),
-                   ("AI 辅助下的校园二手交易平台设计与实现", 21)):
+
+def _set_page_numbering(section, fmt, start=None):
+    """设置节的页码格式：fmt 取 'lowerRoman' / 'decimal'"""
+    sectPr = section._sectPr
+    pgNumType = sectPr.find(qn("w:pgNumType"))
+    if pgNumType is None:
+        pgNumType = OxmlElement("w:pgNumType")
+        sectPr.append(pgNumType)
+    pgNumType.set(qn("w:fmt"), fmt)
+    if start is not None:
+        pgNumType.set(qn("w:start"), str(start))
+
+
+def _add_page_field(section):
+    fp = section.footer.paragraphs[0]
+    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = fp.add_run()
+    _font(run, "Times New Roman", 9)          # 页码：Times New Roman 小五
+    begin = OxmlElement("w:fldChar"); begin.set(qn("w:fldCharType"), "begin")
+    instr = OxmlElement("w:instrText"); instr.set(qn("xml:space"), "preserve"); instr.text = "PAGE"
+    end = OxmlElement("w:fldChar"); end.set(qn("w:fldCharType"), "end")
+    for el in (begin, instr, end):
+        run._r.append(el)
+
+
+
+# ════════════════════ 封面（按 2025 版范文）════════════════════
+def _cover_line(text, size=16, font="仿宋_GB2312", bold=False, space_after=0):
     p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    if text:
-        _font(p.add_run(text), "黑体", size, bold=True)
-for _ in range(3):
-    doc.add_paragraph()
-for k, v in (("学　　院", "计算机学院"), ("专　　业", "软件工程"), ("班　　级", "软工 23EF"),
-             ("学　　号", "2023030203055"), ("姓　　名", "黎　钟"),
-             ("指导教师", "彭　程、牛泽允"), ("完成日期", "2026 年 12 月")):
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.line_spacing = 1.8
-    _font(p.add_run(f"{k}：{v}"), "宋体", 14)
+    p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.line_spacing = 1.5
+    p.paragraph_format.space_after = Pt(space_after)
+    run = p.add_run(text)
+    _font(run, font, size, bold=bold)
+    run.font.color.rgb = RGBColor(0, 0, 0)
+    return p
+
+
+_cover_line("毕业论文（设计）", size=36, font="仿宋", bold=True, space_after=24)
+_cover_line("AI 辅助下的校园二手交易平台", size=26, font="楷体", bold=True, space_after=0)
+_cover_line("设计与实现", size=26, font="楷体", bold=True, space_after=36)
+
+for label, value in (("教学单位", "计算机学院"), ("专业名称", "软件工程"),
+                     ("班　　级", "软工 23EF"), ("学　　号", "2023030203055"),
+                     ("学生姓名", "黎　钟"), ("指导教师", "彭　程　牛泽允"),
+                     ("指导单位", "计算机学院"), ("完成时间", "2026 年 12 月")):
+    _cover_line(f"{label}：{value}", size=16, space_after=6)
+
+_cover_line("电子科技大学中山学院教务处制发", size=16)
+
 page_break()
 
 # ════════════════════ 摘要 ════════════════════
-h(1, "摘　要")
+front_title("摘　要")
 body("校园里的闲置物品并不少：课程结束后用不上的教材、换代下来的耳机、毕业带不走的小家电。"
      "它们的共同点是价格低、成色尚可、交易就在同一个校区内完成。真正的麻烦不在“有没有货”，"
      "而在三处：信息散在各种群里、成交之后没有任何记录、遇到纠纷双方都拿不出凭据。"
@@ -168,7 +265,7 @@ _font(p.add_run("关键词："), "黑体", 12, bold=True)
 _font(p.add_run("校园二手交易；订单状态机；虚拟支付；内容审核；自动化测试"), "宋体", 12)
 page_break()
 
-h(1, "Abstract")
+front_title("Abstract")
 body("With the rapid turnover of consumer goods among college students, a large number of idle items such as "
      "textbooks, digital accessories and daily necessities accumulate in dormitories, while campus information "
      "exchange still relies on chat groups and bulletin boards, leading to scattered information, untraceable "
@@ -203,7 +300,7 @@ _font(p.add_run("campus second-hand trading; order state machine; virtual paymen
 page_break()
 
 # ════════════════════ 目录 ════════════════════
-h(1, "目　录")
+front_title("目　录")
 p = doc.add_paragraph()
 run = p.add_run()
 for tag, attr, text in (("w:fldChar", "begin", None), ("w:instrText", None, 'TOC \\o "1-3" \\h \\z \\u'),
@@ -218,7 +315,14 @@ for tag, attr, text in (("w:fldChar", "begin", None), ("w:instrText", None, 'TOC
     run._r.append(el)
 page_break()
 
-# ════════════════════ 第 1 章 ════════════════════
+# ════════════════════ 正文（新分节：页码从 1 开始、阿拉伯数字）════════════════════
+from docx.enum.section import WD_SECTION  # noqa: E402
+
+body_sec = doc.add_section(WD_SECTION.NEW_PAGE)
+body_sec.footer.is_linked_to_previous = False
+_set_page_numbering(body_sec, "decimal", 1)
+_add_page_field(body_sec)
+
 h(1, "第 1 章　绪论")
 h(2, "1.1　研究背景与意义")
 body("讲具体一点。一门课结课，教材就闲置了；手机换新，旧耳机跟着落灰；毕业离校，台灯、衣架、小风扇"
@@ -306,7 +410,7 @@ body("系统包含学生与管理员两类角色。学生可注册登录、发�
      "申请退款、确认收货、评价交易对方；管理员负责商品审核、用户管理、举报处理与数据看板。"
      "需求以用户故事配合验收标准的方式描述，共 28 条功能需求、92 条验收标准，"
      "按 MoSCoW 方法划分为必须、应该、可以三档：必须 14 条、应该 10 条、可以 4 条。"
-     "完整清单见附录 C，表 2-1 摘录核心部分。")
+     "完整清单见附录 C，表 2-2 摘录核心部分。")
 rows = [[s["id"], s["title"], s["prio"], s["ac"]] for s in DATA["stories"][:14]]
 table(["编号", "用户故事", "优先级", "AC 数"], rows, widths=[3.4, 8.0, 2.2, 1.8], size=9.5)
 body("其余 14 条覆盖收藏、聊天、推荐、评价与管理后台等功能，结构与上表一致，附录 C 给出全量。")
@@ -391,7 +495,7 @@ figure("fig-2-支付三表关系.png", "图 3-2　支付相关三张表的关系
 
 h(2, "3.3　订单状态机")
 body("订单状态机是交易闭环的核心，系统定义六个状态：0 待付款、1 待发货、2 待收货、3 已完成、4 已取消、5 已退款。"
-     "状态迁移如表 3-1 与图 3-3 所示。")
+     "状态迁移如表 3-2 与图 3-3 所示。")
 table(["当前状态", "触发动作", "操作者", "结果状态", "约束与副作用"],
       [["0 待付款", "支付", "买家", "1 待发货", "校验归属与余额，扣款写流水，记录支付时间"],
        ["0 待付款", "取消订单", "买家", "4 已取消", "商品恢复在售"],
@@ -422,7 +526,7 @@ body("三个流程共用同一套钱包服务，钱包服务的每一次余额�
      "对账脚本按“流水累计 = 当前余额”逐用户校验，作为资金一致性的最后一道检查。")
 
 h(2, "3.5　缓存与限流")
-body("缓存是 Cache-Aside：读先查缓存，没有就查库再写回。键的设计见表 3-2，都是“实体 + 条件”的扁平结构，"
+body("缓存是 Cache-Aside：读先查缓存，没有就查库再写回。键的设计见表 3-3，都是“实体 + 条件”的扁平结构，"
      "方便在 redis-cli 里用 KEYS 直接排查。")
 body("失效策略踩过一次坑。最初只在商品变更时清了商品详情和商品列表，分类列表没动；"
      "而分类列表里存着“各分类在售件数”，于是首页分类栏显示 11 件、点进去只有 9 张卡片，"
@@ -715,17 +819,23 @@ page_break()
 h(1, "参考文献")
 refs = [
     "[1] 教育部. 2024 届全国普通高校毕业生规模预计达 1179 万人[EB/OL]. http://www.moe.gov.cn/.",
-    "[2] Spring 团队. Spring Boot Reference Documentation[EB/OL]. https://docs.spring.io/spring-boot/.",
-    "[3] 苞米豆. MyBatis-Plus 官方文档[EB/OL]. https://baomidou.com/.",
-    "[4] Vue.js 团队. Vue.js 官方文档（Vue 3）[EB/OL]. https://cn.vuejs.org/guide/.",
-    "[5] 萨师煊, 王珊. 数据库系统概论[M]. 5 版. 北京: 高等教育出版社, 2014.",
-    "[6] 张海藩, 牟永敏. 软件工程导论[M]. 6 版. 北京: 清华大学出版社, 2013.",
-    "[7] luoye6. vue3_trade_backend：校园二手商品管理系统[EB/OL]. https://github.com/luoye6/vue3_trade_backend.",
-    "[8] giteecode. stuSecond-public：校园二手交易与交流论坛系统[EB/OL]. https://github.com/giteecode/stuSecond-public.",
-    "[9] vancece. secondHandMiniprogram：校园二手交易微信小程序[EB/OL]. https://github.com/vancece/secondHandMiniprogram.",
+    "[2] Spring Team. Spring Boot Reference Documentation[EB/OL]. https://docs.spring.io/spring-boot/.",
+    "[3] Vue.js Team. Vue.js Documentation (v3)[EB/OL]. https://vuejs.org/guide/.",
+    "[4] 苞米豆. MyBatis-Plus 官方文档[EB/OL]. https://baomidou.com/.",
+    "[5] OWASP Foundation. OWASP Top 10: 2021[EB/OL]. https://owasp.org/Top10/.",
+    "[6] Gamma E, Helm R, Johnson R, et al. Design Patterns: Elements of Reusable "
+    "Object-Oriented Software[M]. Boston: Addison-Wesley, 1994: 1-395.",
+    "[7] Fowler M. Patterns of Enterprise Application Architecture[M]. Boston: "
+    "Addison-Wesley, 2002: 1-533.",
+    "[8] luoye6. vue3_trade_backend: 校园二手商品管理系统[EB/OL]. "
+    "https://github.com/luoye6/vue3_trade_backend.",
+    "[9] giteecode. stuSecond-public: 校园二手交易与交流论坛系统[EB/OL]. "
+    "https://github.com/giteecode/stuSecond-public.",
+    "[10] vancece. secondHandMiniprogram: 校园二手交易微信小程序[EB/OL]. "
+    "https://github.com/vancece/secondHandMiniprogram.",
 ]
 for r in refs:
-    body(r, indent=False, size=11)
+    body(r, indent=False, size=10.5)     # 参考文献内容：五号宋体，左对齐
 
 page_break()
 h(1, "致　谢")
@@ -776,20 +886,10 @@ table(["编号", "级别", "问题描述"],
       [[b["id"], b["level"].replace(" · ", "/"), b["title"]] for b in DATA["bugs"]],
       widths=[2.2, 3.4, 9.4], size=8.5)
 
-# ── 页脚页码 ──
-footer = doc.sections[0].footer
-fp = footer.paragraphs[0]
-fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-_font(fp.add_run("第 "), "宋体", 9)
-run = fp.add_run()
-for tag, attr, text in (("w:fldChar", "begin", None), ("w:instrText", None, "PAGE"), ("w:fldChar", "end", None)):
-    el = OxmlElement(tag)
-    if attr:
-        el.set(qn("w:fldCharType"), attr)
-    if text:
-        el.text = text
-    run._r.append(el)
-_font(fp.add_run(" 页"), "宋体", 9)
+# ── 分节与页码（规范：前置部分罗马数字，正文起阿拉伯数字，页脚居中、TNR 小五）──
+# 前置部分（封面 → 目录）用罗马数字；正文另起一节，页码从 1 开始
+_set_page_numbering(doc.sections[0], "lowerRoman", 1)
+_add_page_field(doc.sections[0])
 
 doc.save(OUT)
 print(f"  ✓ 已生成 {OUT.name}")

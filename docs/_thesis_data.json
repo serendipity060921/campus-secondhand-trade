@@ -1,0 +1,838 @@
+{
+ "stories": [
+  {
+   "id": "US-USER-01",
+   "title": "注册账号",
+   "prio": "必须",
+   "ac": 3
+  },
+  {
+   "id": "US-USER-02",
+   "title": "登录与登录态保持",
+   "prio": "必须",
+   "ac": 4
+  },
+  {
+   "id": "US-USER-03",
+   "title": "完善个人资料与上传头像",
+   "prio": "应该",
+   "ac": 3
+  },
+  {
+   "id": "US-GOODS-01",
+   "title": "发布商品",
+   "prio": "必须",
+   "ac": 4
+  },
+  {
+   "id": "US-GOODS-02",
+   "title": "商品卡片展示分类与编号",
+   "prio": "应该",
+   "ac": 2
+  },
+  {
+   "id": "US-GOODS-03",
+   "title": "上架与下架自己的商品",
+   "prio": "必须",
+   "ac": 2
+  },
+  {
+   "id": "US-GOODS-04",
+   "title": "查看商品详情",
+   "prio": "必须",
+   "ac": 4
+  },
+  {
+   "id": "US-GOODS-05",
+   "title": "机审把关与转人工审核",
+   "prio": "必须",
+   "ac": 8
+  },
+  {
+   "id": "US-ADMIN-01",
+   "title": "管理员审核商品",
+   "prio": "必须",
+   "ac": 3
+  },
+  {
+   "id": "US-ADMIN-02",
+   "title": "强制下架违规商品",
+   "prio": "应该",
+   "ac": 2
+  },
+  {
+   "id": "US-ADMIN-03",
+   "title": "用户启用/禁用",
+   "prio": "可以",
+   "ac": 1
+  },
+  {
+   "id": "US-ADMIN-04",
+   "title": "数据看板",
+   "prio": "应该",
+   "ac": 1
+  },
+  {
+   "id": "US-SEARCH-01",
+   "title": "关键词搜索商品",
+   "prio": "必须",
+   "ac": 4
+  },
+  {
+   "id": "US-SEARCH-02",
+   "title": "按分类筛选",
+   "prio": "应该",
+   "ac": 2
+  },
+  {
+   "id": "US-FAV-01",
+   "title": "收藏与取消收藏",
+   "prio": "应该",
+   "ac": 3
+  },
+  {
+   "id": "US-FAV-02",
+   "title": "查看我的收藏",
+   "prio": "应该",
+   "ac": 2
+  },
+  {
+   "id": "US-CHAT-01",
+   "title": "私聊卖家",
+   "prio": "必须",
+   "ac": 3
+  },
+  {
+   "id": "US-CHAT-02",
+   "title": "消息已读回执",
+   "prio": "应该",
+   "ac": 2
+  },
+  {
+   "id": "US-CHAT-03",
+   "title": "会话列表与未读数",
+   "prio": "应该",
+   "ac": 2
+  },
+  {
+   "id": "US-ORDER-01",
+   "title": "买家下单",
+   "prio": "必须",
+   "ac": 4
+  },
+  {
+   "id": "US-ORDER-02",
+   "title": "买卖双方订单视图",
+   "prio": "必须",
+   "ac": 4
+  },
+  {
+   "id": "US-ORDER-03",
+   "title": "支付订单、发货并确认收货",
+   "prio": "必须",
+   "ac": 9
+  },
+  {
+   "id": "US-ORDER-04",
+   "title": "取消订单并释放商品",
+   "prio": "必须",
+   "ac": 2
+  },
+  {
+   "id": "US-RECO-01",
+   "title": "首页个性化推荐",
+   "prio": "可以",
+   "ac": 2
+  },
+  {
+   "id": "US-RECO-02",
+   "title": "商品详情页相似商品",
+   "prio": "可以",
+   "ac": 1
+  },
+  {
+   "id": "US-RECO-03",
+   "title": "举报违规商品",
+   "prio": "可以",
+   "ac": 1
+  },
+  {
+   "id": "US-EVAL-01",
+   "title": "评价交易对方",
+   "prio": "必须",
+   "ac": 8
+  },
+  {
+   "id": "US-EVAL-02",
+   "title": "查看商品口碑",
+   "prio": "应该",
+   "ac": 6
+  }
+ ],
+ "api": [
+  {
+   "method": "GET",
+   "path": "/api/admin/dashboard",
+   "cls": "AdminController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/admin/product/list",
+   "cls": "AdminController"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/admin/product/audit",
+   "cls": "AdminController"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/admin/product/offline",
+   "cls": "AdminController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/admin/user/list",
+   "cls": "AdminController"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/admin/user/status",
+   "cls": "AdminController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/admin/report/list",
+   "cls": "AdminController"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/admin/report/handle",
+   "cls": "AdminController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/admin/log/list",
+   "cls": "AdminController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/auth/login",
+   "cls": "AuthController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/auth/logout",
+   "cls": "AuthController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/categories",
+   "cls": "CategoryController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/category/add",
+   "cls": "CategoryManageController"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/category/update",
+   "cls": "CategoryManageController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/category/list",
+   "cls": "CategoryModuleController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/evaluation",
+   "cls": "EvaluationController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/evaluation/product/{productId}",
+   "cls": "EvaluationController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/evaluation/received/{userId}",
+   "cls": "EvaluationController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/evaluation/mine",
+   "cls": "EvaluationController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/evaluation/summary/product/{productId}",
+   "cls": "EvaluationController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/evaluation/order/{orderId}",
+   "cls": "EvaluationController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/favorite/operate",
+   "cls": "FavoriteController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/favorite/list",
+   "cls": "FavoriteController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/favorite/hasFavorite",
+   "cls": "FavoriteController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/health",
+   "cls": "HealthController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/health/db",
+   "cls": "HealthController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/message/unreadTotal",
+   "cls": "MessageController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/message/online",
+   "cls": "MessageController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/message/send",
+   "cls": "MessageController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/message/conversationList",
+   "cls": "MessageController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/message/history",
+   "cls": "MessageController"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/message/read",
+   "cls": "MessageController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/message/peer",
+   "cls": "MessageController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/order/create",
+   "cls": "OrderController"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/order/status",
+   "cls": "OrderController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/order/buyList",
+   "cls": "OrderController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/order/sellList",
+   "cls": "OrderController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/order/{id}",
+   "cls": "OrderController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/payment/pay",
+   "cls": "PaymentController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/payment/refund",
+   "cls": "PaymentController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/products",
+   "cls": "ProductController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/products/{id}",
+   "cls": "ProductController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/product/publish",
+   "cls": "ProductModuleController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/product/upload",
+   "cls": "ProductModuleController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/product/list",
+   "cls": "ProductModuleController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/product/mine",
+   "cls": "ProductModuleController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/product/{id}",
+   "cls": "ProductModuleController"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/product/status",
+   "cls": "ProductModuleController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/product/search",
+   "cls": "ProductSearchController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/product/recommend",
+   "cls": "RecommendController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/product/similar/{id}",
+   "cls": "RecommendController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/product/hot",
+   "cls": "RecommendController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/report/submit",
+   "cls": "ReportController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/report/mine",
+   "cls": "ReportController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/user/register",
+   "cls": "UserController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/user/login",
+   "cls": "UserController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/user/{id}/public",
+   "cls": "UserController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/user/info",
+   "cls": "UserController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/user/logout",
+   "cls": "UserController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/user/profile",
+   "cls": "UserProfileController"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/user/update",
+   "cls": "UserProfileController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/user/avatar",
+   "cls": "UserProfileController"
+  },
+  {
+   "method": "GET",
+   "path": "/api/wallet",
+   "cls": "WalletController"
+  },
+  {
+   "method": "POST",
+   "path": "/api/wallet/recharge",
+   "cls": "WalletController"
+  }
+ ],
+ "codes": [
+  {
+   "code": "1000",
+   "msg": "业务处理失败"
+  },
+  {
+   "code": "1001",
+   "msg": "数据不存在"
+  },
+  {
+   "code": "1002",
+   "msg": "数据已存在"
+  },
+  {
+   "code": "2001",
+   "msg": "用户名已被注册，请更换后重试"
+  },
+  {
+   "code": "2002",
+   "msg": "账号不存在，请检查用户名"
+  },
+  {
+   "code": "2003",
+   "msg": "密码错误，请重新输入"
+  },
+  {
+   "code": "2004",
+   "msg": "账号已被禁用，请联系管理员"
+  },
+  {
+   "code": "2005",
+   "msg": "原密码错误"
+  },
+  {
+   "code": "2006",
+   "msg": "该手机号已被其他账号绑定"
+  },
+  {
+   "code": "3001",
+   "msg": "商品不存在或已被删除"
+  },
+  {
+   "code": "3002",
+   "msg": "无权操作他人发布的商品"
+  },
+  {
+   "code": "3003",
+   "msg": "商品当前状态不允许该操作"
+  },
+  {
+   "code": "3004",
+   "msg": "商品分类不存在，请重新选择分类"
+  },
+  {
+   "code": "3005",
+   "msg": "请选择要上传的图片"
+  },
+  {
+   "code": "3006",
+   "msg": "图片格式不支持，仅支持 jpg / jpeg / png / gif / webp / bmp"
+  },
+  {
+   "code": "3007",
+   "msg": "图片大小超出限制（单张最大 5MB）"
+  },
+  {
+   "code": "3008",
+   "msg": "图片上传失败，请稍后重试"
+  },
+  {
+   "code": "3009",
+   "msg": "图片数量超出限制（最多 9 张）"
+  },
+  {
+   "code": "3010",
+   "msg": "内容不符合平台规范"
+  },
+  {
+   "code": "4001",
+   "msg": "已收藏该商品，请勿重复收藏"
+  },
+  {
+   "code": "4002",
+   "msg": "不能收藏自己发布的商品"
+  },
+  {
+   "code": "4003",
+   "msg": "尚未收藏该商品，无法取消"
+  },
+  {
+   "code": "5001",
+   "msg": "不能给自己发送消息"
+  },
+  {
+   "code": "5002",
+   "msg": "接收人不存在"
+  },
+  {
+   "code": "5003",
+   "msg": "消息不存在或无权操作"
+  },
+  {
+   "code": "6001",
+   "msg": "商品已下架或已被预订，无法下单"
+  },
+  {
+   "code": "6002",
+   "msg": "不能购买自己发布的商品"
+  },
+  {
+   "code": "6003",
+   "msg": "订单不存在"
+  },
+  {
+   "code": "6004",
+   "msg": "无权查看或操作该订单"
+  },
+  {
+   "code": "6005",
+   "msg": "订单当前状态不允许该操作"
+  },
+  {
+   "code": "6006",
+   "msg": "支付超时，订单已取消，请重新下单"
+  },
+  {
+   "code": "6007",
+   "msg": "该订单已完成支付"
+  },
+  {
+   "code": "6008",
+   "msg": "当前状态不允许退款"
+  },
+  {
+   "code": "7001",
+   "msg": "同一上级分类下已存在同名分类"
+  },
+  {
+   "code": "7002",
+   "msg": "分类不存在"
+  },
+  {
+   "code": "7003",
+   "msg": "上级分类不存在"
+  },
+  {
+   "code": "7004",
+   "msg": "不能把分类的上级设置为自己"
+  },
+  {
+   "code": "8001",
+   "msg": "举报记录不存在"
+  },
+  {
+   "code": "8002",
+   "msg": "该举报已处理，无需重复操作"
+  },
+  {
+   "code": "8003",
+   "msg": "只有「待审核」状态的商品才能审核"
+  },
+  {
+   "code": "8004",
+   "msg": "不能禁用当前登录的管理员账号"
+  },
+  {
+   "code": "8005",
+   "msg": "用户状态只能为 1（正常）或 0（禁用）"
+  },
+  {
+   "code": "8006",
+   "msg": "不能举报自己发布的内容"
+  },
+  {
+   "code": "8007",
+   "msg": "举报的对象不存在"
+  },
+  {
+   "code": "9001",
+   "msg": "订单不存在"
+  },
+  {
+   "code": "9002",
+   "msg": "只有买卖双方可以评价该订单"
+  },
+  {
+   "code": "9003",
+   "msg": "订单完成后才能评价"
+  },
+  {
+   "code": "9004",
+   "msg": "你已经评价过这笔订单了"
+  },
+  {
+   "code": "9005",
+   "msg": "评分只能是 1~5 星"
+  },
+  {
+   "code": "9006",
+   "msg": "评价内容不能超过 500 字"
+  },
+  {
+   "code": "9007",
+   "msg": "被评价的用户不存在"
+  }
+ ],
+ "bugs": [
+  {
+   "id": "BUG-17",
+   "level": "中 · 部署配置",
+   "title": "发布商品上传的图片在部署形态下显示\"加载失败\""
+  },
+  {
+   "id": "BUG-19",
+   "level": "严重 · 数据安全",
+   "title": "schema 脚本里的 USE 把「测试库操作」带回演示库，再次清空"
+  },
+  {
+   "id": "BUG-21",
+   "level": "中 · 逻辑缺陷",
+   "title": "关键词搜索不匹配分类名，导致\"分类正确但标题无关键词\"的商品搜不到"
+  },
+  {
+   "id": "BUG-18",
+   "level": "严重 · 数据安全",
+   "title": "复位脚本无差别清库，删掉了学生刚发布的商品"
+  },
+  {
+   "id": "BUG-20",
+   "level": "中 · 界面",
+   "title": "顶栏头像永远显示昵称首字，不显示上传的图片"
+  },
+  {
+   "id": "BUG-22",
+   "level": "高 · 逻辑缺陷",
+   "title": "买家无需等卖家交付，就能点「确认交易完成」"
+  },
+  {
+   "id": "BUG-23",
+   "level": "中 · 前后端规则不同步",
+   "title": "订单列表页硬编码「完成」按钮，点了被后端拒绝（6005）"
+  },
+  {
+   "id": "BUG-24",
+   "level": "中 · 前端集成",
+   "title": "点「去支付」毫无反应，且支付后顶栏余额不刷新"
+  },
+  {
+   "id": "BUG-25",
+   "level": "中 · 数据完整性",
+   "title": "商品详情整页图片「加载失败」（不是前端 bug）"
+  },
+  {
+   "id": "BUG-26",
+   "level": "低 · 样式",
+   "title": "顶栏「余额」胶囊被裁切，\"余\"字只露出一半"
+  },
+  {
+   "id": "BUG-27",
+   "level": "低 · 可用性",
+   "title": "顶栏导航看不出\"哪里能点\"，未读数字悬在文字下方很突兀"
+  },
+  {
+   "id": "BUG-28",
+   "level": "中 · 部署配置",
+   "title": "8092 环境聊天一直\"实时连接中断，已切换为 15 秒轮询\""
+  },
+  {
+   "id": "BUG-29",
+   "level": "低 · 前端缓存",
+   "title": "订单卡片显示成普通气泡、没有「去发货」按钮"
+  },
+  {
+   "id": "BUG-30",
+   "level": "中 · 业务逻辑",
+   "title": "卖家在自己会话里看到「卖家已发货，等待你确认收货」+「去收货」按钮"
+  },
+  {
+   "id": "BUG-31",
+   "level": "高 · 资金逻辑",
+   "title": "交易完成后卖家余额没有变化 —— 这笔钱谁都没收到"
+  },
+  {
+   "id": "BUG-32",
+   "level": "中 · 前端健壮性",
+   "title": "部署新版本后偶发白屏，必须手动刷新"
+  },
+  {
+   "id": "BUG-33",
+   "level": "中 · 工具缺陷",
+   "title": "`seed-demo-data.py --reset` 永远无法执行（要求 --force 却没定义该参数）"
+  },
+  {
+   "id": "BUG-35",
+   "level": "高 · 前端",
+   "title": "有头像的卖家，商品详情的「卖家卡片」整块不渲染 → 看起来\"只有管理员的商品能进卖家主页\""
+  },
+  {
+   "id": "BUG-36",
+   "level": "中 · 前端",
+   "title": "商品图片文件缺失时直接显示「加载失败」，没有兜底"
+  },
+  {
+   "id": "BUG-37",
+   "level": "低 · 前端",
+   "title": "个人中心页直接显示技术文案「该接口需要 Token（@LoginRequired）」和「Token 自测说明」面板"
+  },
+  {
+   "id": "BUG-38",
+   "level": "中 · 业务文案",
+   "title": "订单卡片用第三人称称呼收件人；买家收不到\"去支付\"卡片；卡片在会话里查不出来"
+  },
+  {
+   "id": "BUG-39",
+   "level": "高 · 缓存一致性",
+   "title": "首页分类栏的\"件数\"与实际在售数量不一致"
+  },
+  {
+   "id": "BUG-40",
+   "level": "中 · 前端",
+   "title": "`/chat/{自己}` 与 `/seller/{自己}` 打开后一片空白，没有任何提示"
+  },
+  {
+   "id": "BUG-41",
+   "level": "高 · 前端",
+   "title": "从「聊天页」跳到任何页面都空白（含消息里点对方头像进主页）"
+  },
+  {
+   "id": "BUG-42",
+   "level": "高 · 前端",
+   "title": "同类\"多根节点\"问题还有 5 个页面；且卡片按钮不会随订单推进消失"
+  },
+  {
+   "id": "BUG-43",
+   "level": "高 · 环境一致性",
+   "title": "CI 上订单卡片一条都不生成 —— 本地手工改过表结构，但没写回 schema 文件"
+  }
+ ],
+ "stats": {
+  "java_files": 229,
+  "vue_files": 35,
+  "test_classes": 55,
+  "tables": 15
+ }
+}
